@@ -157,6 +157,10 @@ function countRangeText(count, max) {
 function sumCardsNote(max) {
   return max > 1 ? ` (max ${max} cards)` : '';
 }
+// Suit requirements on Item cards read as words ("2-3 Diamond cards"), the same way colour requirements read "2-3 Red cards".
+function suitWordHTML(suit) {
+  return kw({ '♦': 'Diamond', '♥': 'Heart', '♣': 'Club', '♠': 'Spade' }[suit] || String(suit));
+}
 function itemRequirementText(item) {
   if (item.followUp) return "Only if left Item didn't fire";
   const max = effectiveMaxCards(item);
@@ -170,13 +174,16 @@ function itemRequirementText(item) {
     specific =
       cond.count === 1
         ? max > 1
-          ? `1-${max} ${suitMicroCardHTML(cond.suit)}`
-          : `Any ${suitMicroCardHTML(cond.suit)}`
-        : `${countRangeText(cond.count, max)} ${suitMicroCardHTML(cond.suit)}`;
+          ? `1-${max} ${suitWordHTML(cond.suit)} cards`
+          : `Any ${suitWordHTML(cond.suit)}`
+        : `${countRangeText(cond.count, max)} ${suitWordHTML(cond.suit)} cards`;
   else if (cond?.type === 'colorCount')
     specific = `${countRangeText(cond.count, max)} ${kw(cond.color === 'red' ? 'Red' : 'Black')} ` + `cards`;
   else if (cond?.type === 'suitCountExact')
-    specific = cond.count === 0 ? `No ${suitMicroCardHTML(cond.suit)}` : `Exactly ${cond.count} ${suitMicroCardHTML(cond.suit)}`;
+    specific =
+      cond.count === 0
+        ? `No ${suitWordHTML(cond.suit)}s`
+        : `Exactly ${cond.count} ${suitWordHTML(cond.suit)} ${cond.count === 1 ? 'card' : 'cards'}`;
   else if (cond?.type === 'allSuits') specific = `1 of each ${kw('Suit')}`;
   else if (cond?.type === 'cardIn') specific = describeCondition(cond);
   else if (cond?.type === 'parity') specific = `Up to ${max} ${parityWordHTML(cond.parity)} cards`;

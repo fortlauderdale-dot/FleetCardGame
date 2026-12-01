@@ -555,6 +555,7 @@ const UPDATE_LOG = [
       'The map stop for the matching game is now called the Match Game instead of Grid Anomaly.',
       'Match Game layout: the Glitch Warning now sits in its own box under the Pair Rewards, the Pair Rewards are wider and only two rows tall, and the Jackpot Preview is narrower. On narrow phones the swatches and Jackpot card shrink so nothing is cut off.',
       'Match Game: removed the brackets from Pair Rewards, tightened the box headers, and made the Jackpot Preview title and Glitch Warning fit on fewer lines on phones.',
+      'Match Game: the Jackpot card is centered in its box, and the Glitch Warning now ends level with the Jackpot Preview box.',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

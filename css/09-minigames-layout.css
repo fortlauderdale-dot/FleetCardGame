@@ -161,3 +161,10 @@
   .matchBottomGrid .glitchWarningBanner { padding: 4px 3px !important; font-size: 9px !important; margin-top: 8px !important; letter-spacing: -0.02em; line-height: 1.25; }
   .matchBottomGrid .jackpotCardWrap { zoom: 0.7; max-width: none !important; }
 }
+
+/* Match Game: center the Jackpot card and make the left and right bottom boxes end flush. */
+.jackpotCardWrap { display: flex; justify-content: center; }
+.matchBottomGrid { align-items: stretch !important; }
+.matchBottomGrid .matchLeftCol { display: flex; flex-direction: column; gap: 8px; }
+.matchBottomGrid .matchLeftCol > .panel { flex: 1 1 auto; margin: 0; }
+.matchBottomGrid .matchLeftCol > .glitchWarningBanner { margin-top: 0 !important; }

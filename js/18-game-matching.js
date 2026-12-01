@@ -118,7 +118,11 @@ function castleMatchScreen() {
                       : k === 'bj'
                         ? '<img src="Hazards/joker-black.png" alt="" ' +
                           'style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=\'🃏\'">'
-                        : g;
+                        : g === '♦'
+                          ? '<span style="font-size:1.4em;line-height:1">♦</span>'
+                          : g === '♣' || g === '♠'
+                            ? '<span style="font-size:1.2em;line-height:1">' + g + '</span>'
+                            : g;
                   const bg =
                     k === 'rj'
                       ? 'background:#c62828;border:2px solid #ff8a80'

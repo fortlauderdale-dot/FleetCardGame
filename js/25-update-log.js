@@ -558,6 +558,7 @@ const UPDATE_LOG = [
       'Match Game: the Jackpot card is centered in its box, and the Glitch Warning now ends level with the Jackpot Preview box.',
       'Match Game on wide screens: tighter box tops, a Jackpot Preview box sized to its card, and Pair Rewards spread out to fill their box.',
       'Match Game: Pair Rewards are reordered to Diamond, Heart, Red Joker on top and Spade, Club, Black Joker below, and the pictures are larger on wide screens.',
+      'Match Game: the Diamond, Club and Spade symbols in Pair Rewards are bigger so they match the Heart.',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

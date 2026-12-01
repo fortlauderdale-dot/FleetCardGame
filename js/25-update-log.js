@@ -542,4 +542,17 @@ const UPDATE_LOG = [
       'Healing during a battle is now 5 health instead of 10 for the same cost, so Service Stations and the Body Shop are the better deal.',
     ],
   } },
+  { date: '2026-11-30', categories: {
+    'Match game': [
+      'World 1 now always has the matching game on row 5. Every route goes through that stop, so it can no longer be skipped.',
+    ],
+    Opponents: [
+      ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +
+        'does not keep coming back. In testing, World 1 now has no repeats before the Fleet Compound, and no ' +
+        'opponent more than twice. Smaller opponent lists can still repeat now and then.'),
+    ],
+    Misc: [
+      'Home Screen note changed to say Joziah is the first to beat the entire game.',
+    ],
+  } },
 ];

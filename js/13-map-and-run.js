@@ -97,6 +97,8 @@ function generateMap() {
   nodes[1].forEach((n) => (n.type = 'battle'));
   nodes[2][0] = { type: 'shop', lane: nodes[2][0].lane };
   nodes[castleRow][castleCol] = { type: 'castle', lane: nodes[castleRow][castleCol].lane };
+  // World 1 always has the matching game on row 5. That row is a single node, so every route passes through it.
+  if (RUN.world === 1) nodes[5][0] = { type: 'match_hazard', lane: nodes[5][0].lane };
   const eligible = [];
   for (let r = 0; r < nodes.length; r++)
     for (let c = 0; c < nodes[r].length; c++) if (nodes[r][c].type === 'pending') eligible.push({ r, c });
@@ -120,12 +122,13 @@ function generateMap() {
     blackjack_hazard: 1,
     poker_hazard: 1,
     auction_hazard: 1,
+    match_hazard: 1,
   };
-  const typeCounts = { shop: 1 };
+  const typeCounts = { shop: 1, ...(RUN.world === 1 ? { match_hazard: 1 } : {}) };
   function pickNodeTypeCapped() {
     for (let attempt = 0; attempt < 12; attempt++) {
       const t = pickNodeType();
-      const cap = TYPE_CAPS[t];
+      const cap = t === 'match_hazard' && RUN.world !== 1 ? null : TYPE_CAPS[t];
       if (cap == null || (typeCounts[t] || 0) < cap) {
         typeCounts[t] = (typeCounts[t] || 0) + 1;
         return t;
@@ -202,6 +205,25 @@ function generateMap() {
       nodes[eliteRow][col] = { type: 'battle', opponent: eliteOpp, lane: nodes[eliteRow][col].lane };
     }
   });
+  // Every pending node was handed an opponent while the map was being built, including the ones that later turned
+  // into shops, rests and other stops. Those discarded picks used up the pool, which is why the same opponent kept
+  // showing up. Now that the layout is final, clear the usage counts and pick again, in row order, for only the
+  // regular fights that really exist. Elites, the opening fight of World 1 and the boss are left alone.
+  Object.keys(diffUse).forEach((k) => delete diffUse[k]);
+  diffRecent.length = 0;
+  highwayRegularQueue.length = 0;
+  highwayRegularQueue.push(...shuffle([...regularPool]));
+  world1BonusEggs.forEach((be) => (be.used = false));
+  if (RUN.world === 1) diffUse['w1_spring_breaker'] = 1;
+  for (let r = 0; r < nodes.length - 1; r++) {
+    for (let c = 0; c < nodes[r].length; c++) {
+      const node = nodes[r][c];
+      if (node.type !== 'battle' || !node.opponent) continue;
+      if (RUN.world === 1 && r === 0) continue;
+      if (/\[Elite\]/.test(node.opponent.name || '')) continue;
+      nodes[r][c] = { ...node, opponent: makeOpponentForRow(r) };
+    }
+  }
   // Repair pass: a player should never fight the same opponent twice in a row they can
   // actually walk through in one run - i.e. two directly-connected battle nodes with the same
   // opponent id. The regular pool is smaller than the number of battle nodes in a world, so
@@ -247,25 +269,6 @@ function generateMap() {
       }
     }
     if (!conflictFound) break;
-  }
-  // World 1 only: a 50% chance (rolled once per run) of a Carnival matching game (match_hazard) before the
-  // Fleet Compound (row 10), on top of its normal per-node odds. If none spawned in rows 0-9, one is
-  // forced onto a random eligible battle node (skipping tutorial rows 0-1, the guaranteed Dealership at
-  // row 2 and the Elite row 9).
-  if (RUN.world === 1) {
-    const alreadyHasEarlyMatch = nodes.slice(0, castleRow).some((row) => row.some((n) => n.type === 'match_hazard'));
-    if (!alreadyHasEarlyMatch && Math.random() < 0.5) {
-      const forceEligible = [];
-      for (let r = 3; r <= 8; r++) {
-        for (let c = 0; c < nodes[r].length; c++) {
-          if (nodes[r][c].type === 'battle') forceEligible.push({ r, c });
-        }
-      }
-      if (forceEligible.length) {
-        const { r, c } = forceEligible[Math.floor(Math.random() * forceEligible.length)];
-        nodes[r][c] = { type: 'match_hazard', lane: nodes[r][c].lane };
-      }
-    }
   }
   return { nodes, edges };
 }

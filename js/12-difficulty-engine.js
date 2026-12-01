@@ -152,7 +152,7 @@ function diffPickRegular(list, row, use, recent) {
     const rec = diffRec(o.id, RUN.world);
     const cx = rec ? rec.c : 1,
       style = rec ? rec.r[0] : 'Bruiser';
-    let score = Math.abs(cx - cxTarget) * 0.9 + (use[o.id] || 0) * 2.2 + Math.random() * 1.4;
+    let score = Math.abs(cx - cxTarget) * 0.9 + (use[o.id] || 0) * 3.2 + Math.random() * 1.4;
     if (recent.slice(-3).includes(style)) score += 1.6;
     if (row <= 5 && rec) {
       if (rec.n === 1) score -= 0.6;

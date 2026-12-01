@@ -99,7 +99,7 @@ function castleMatchScreen() {
     `gap:12px; margin-top:16px; align-items:start">
           <div class="matchLeftCol" style="min-width:0">
           <div class="panel" style="margin:0">
-            <div class="hdr" style="margin-bottom:6px;justify-content:center">[ Pair Rewards ]</div>
+            <div class="hdr matchHdr" style="margin-bottom:6px;justify-content:center">Pair Rewards</div>
             <div class="pairRewardsGrid" style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); ` +
     `grid-template-rows:repeat(2,auto); gap:8px 4px;font-size:11px">
               ${[
@@ -140,7 +140,7 @@ function castleMatchScreen() {
     `Black Joker together resets the board.</div>
           </div>
           <div class="panel" style="margin:0;text-align:center">
-            <div class="hdr" style="justify-content:center">Jackpot Preview</div>
+            <div class="hdr matchHdr" style="justify-content:center">Jackpot Preview</div>
             ${jackpotPreviewCardHTML(st)}
           </div>
         </div>

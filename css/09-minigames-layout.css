@@ -156,5 +156,8 @@
   .matchBottomGrid { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) !important; gap: 8px !important; }
   .pairRewardsGrid { font-size: 10px !important; gap: 8px 2px !important; }
   .pairRewardsGrid .matchSwatch { width: 20px !important; height: 28px !important; font-size: 16px !important; }
+  .matchBottomGrid .panel { padding: 6px 8px 8px !important; }
+  .matchBottomGrid .matchHdr { margin-top: 0 !important; margin-bottom: 4px !important; font-size: 11px !important; white-space: nowrap; }
+  .matchBottomGrid .glitchWarningBanner { padding: 4px 3px !important; font-size: 9px !important; margin-top: 8px !important; letter-spacing: -0.02em; line-height: 1.25; }
   .matchBottomGrid .jackpotCardWrap { zoom: 0.7; max-width: none !important; }
 }

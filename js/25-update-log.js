@@ -86,7 +86,6 @@ const UPDATE_LOG = [
         'repeated what the card already shows.'),
     ],
     'Match game': [
-      'The map stop for the matching game is now called the Match Game instead of Grid Anomaly.',
       ('Fixed the Fleet Carnival matching game showing 50 Career Points for a Black Joker match ' +
         'when it actually pays 25.'),
       'Red Joker and Black Joker now use distinct colors, so the two are easy to tell apart at a glance.',
@@ -553,6 +552,7 @@ const UPDATE_LOG = [
       'Mystery Chests: the opened chest now shakes and is pulled away, showing what it held. Removed the pick labels and the removed text.',
       'Mystery Chests: winning now opens a Grand Prize popup that shows the real Item card instead of just its name.',
       'Mystery Chests: added chest and map pictures, plus a burst behind the Grand Prize card.',
+      'The map stop for the matching game is now called the Match Game instead of Grid Anomaly.',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

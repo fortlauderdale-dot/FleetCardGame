@@ -95,12 +95,12 @@ function castleMatchScreen() {
     `1fr)); gap:8px; max-width:490px; margin:0 auto">
           ${cards}
         </div>
-        <div class="matchBottomGrid" style="display:grid; grid-template-columns:1fr 1fr; ` +
-    `gap:14px; margin-top:16px; align-items:start">
+        <div class="matchBottomGrid" style="display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); ` +
+    `gap:12px; margin-top:16px; align-items:start">
           <div class="panel" style="margin:0">
             <div class="hdr" style="margin-bottom:6px;justify-content:center">[ Pair Rewards ]</div>
-            <div class="pairRewardsGrid" style="display:grid; grid-template-columns:1fr 1fr; ` +
-    `grid-template-rows:repeat(3,auto); gap:8px 4px;font-size:11px">
+            <div class="pairRewardsGrid" style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); ` +
+    `grid-template-rows:repeat(2,auto); gap:8px 4px;font-size:11px">
               ${[
                 ['♦', '20 coins', 'r'],
                 ['♣', '1 gem', 'b'],
@@ -134,12 +134,12 @@ function castleMatchScreen() {
                 })
                 .join('')}
             </div>
+            <div class="glitchWarningBanner">⚠️ Glitch Warning: Flipping a Red Joker and a ` +
+    `Black Joker together resets the board.</div>
           </div>
           <div class="panel" style="margin:0;text-align:center">
             <div class="hdr" style="justify-content:center">Jackpot Preview</div>
             ${jackpotPreviewCardHTML(st)}
-            <div class="glitchWarningBanner">⚠️ Glitch Warning: Flipping a Red Joker and a ` +
-    `Black Joker together resets the board.</div>
           </div>
         </div>
         <button class="wo-btn gray" id="leaveMatchBtn" style="width:100%;margin-top:14px">Back ` +

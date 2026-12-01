@@ -73,7 +73,7 @@ function checkCondition(cond, cards) {
 }
 function bonusConditionText(cond) {
   if (cond?.type === 'suitCount') return `${cond.count} ${suitWordHTML(cond.suit)}`;
-  if (cond?.type === 'sumThreshold') return `${SIGMA_TIP} is greater than ${cond.min - 1}`;
+  if (cond?.type === 'sumThreshold') return `${SIGMA_TIP} ≥ ${cond.min}`;
   return `${describeCondition(cond)}`;
 }
 function itemBonusLineHTML(item, level) {

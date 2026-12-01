@@ -458,9 +458,9 @@ const ITEMS = {
   diamond_run: {
     id: 'diamond_run', name: 'Diamond Convoy', cost: 65, maxCards: 4, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♦', count: 1 }, baseMult: 1,
-    bonus: { base: 0.25, perLevel: 0.2, maxLevel: 3, condition: { type: 'sumThreshold', min: 31 } },
+    bonus: { base: 0.25, perLevel: 0.2, maxLevel: 3, condition: { type: 'sumThreshold', min: 30 } },
     note: (`Only ${kw('Diamond')} cards can be played here, and you need at least 1. ${SIGMA_TIP} for damage, plus 25% ` +
-      `more if the total is greater than 30.`)
+      `more if the total is 30 or more.`)
   },
   starter_red_tap: {
     id: 'starter_red_tap', name: 'Brake Light Tap', cost: 45, sellValue: 22, maxCards: 5, usesPerTurn: 1,

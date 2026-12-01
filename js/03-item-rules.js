@@ -72,7 +72,7 @@ function checkCondition(cond, cards) {
   return result;
 }
 function bonusConditionText(cond) {
-  if (cond?.type === 'suitCount') return `${cond.count} ${suitWordHTML(cond.suit)}`;
+  if (cond?.type === 'suitCount') return `${cond.count} ${suitWordHTML(cond.suit)} cards`;
   if (cond?.type === 'sumThreshold') return `${SIGMA_TIP} ≥ ${cond.min}`;
   return `${describeCondition(cond)}`;
 }
@@ -99,7 +99,7 @@ function itemBonusLineHTML(item, level) {
 }
 function describeCondition(cond) {
   if (!cond || cond.type === 'any') return 'Any cards';
-  if (cond.type === 'exactCount') return `Exactly ${cond.count} cards`;
+  if (cond.type === 'exactCount') return `${cond.count} cards`;
   if (cond.type === 'pokerTier') return cond.tier === 0 ? 'Any card' : TIERS[cond.tier];
   if (cond.type === 'straightLen') return `${cond.len}-card Straight`;
   if (cond.type === 'suitCount') return `${cond.count}+ ${cond.suit}`;
@@ -184,7 +184,7 @@ function itemRequirementText(item) {
     specific =
       cond.count === 0
         ? `No ${suitWordHTML(cond.suit)}s`
-        : `Exactly ${cond.count} ${suitWordHTML(cond.suit)} ${cond.count === 1 ? 'card' : 'cards'}`;
+        : `${cond.count} ${suitWordHTML(cond.suit)} ${cond.count === 1 ? 'card' : 'cards'}`;
   else if (cond?.type === 'allSuits') specific = `1 of each ${kw('Suit')}`;
   else if (cond?.type === 'cardIn') specific = describeCondition(cond);
   else if (cond?.type === 'parity') specific = `Up to ${max} ${parityWordHTML(cond.parity)} cards`;
@@ -196,11 +196,11 @@ function itemRequirementText(item) {
   else if (cond?.type === 'straightLen') specific = `${cond.len}-card ${kw('Straight')}`;
   else if (cond?.type === 'sumThreshold') specific = `${SIGMA_TIP}${cond.min}+${flatOnly ? '' : sumCardsNote(max)}`;
   else if (cond?.type === 'sumExact') specific = `${SIGMA_TIP} = ${cond.value}${flatOnly ? '' : sumCardsNote(max)}`;
-  else if (cond?.type === 'exactCount') specific = cond.count === 1 ? 'Any card' : `Exactly ${cond.count} cards`;
+  else if (cond?.type === 'exactCount') specific = cond.count === 1 ? 'Any card' : `${cond.count} cards`;
   else if (cond?.type === 'pokerTier' && cond.tier > 0)
     specific = cond.tier === 5 ? kw('Flush') : cond.tier === 4 ? kw('Straight') : TIERS[cond.tier];
   else if (cond?.type === 'any')
-    specific = cond.exactCount === 1 ? 'Any card' : cond.exactCount ? `Exactly ${cond.exactCount} ` + `cards` : '';
+    specific = cond.exactCount === 1 ? 'Any card' : cond.exactCount ? `${cond.exactCount} ` + `cards` : '';
   if (
     cond?.exactCount != null &&
     cond?.type !== 'exactCount' &&

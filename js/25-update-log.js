@@ -564,6 +564,7 @@ const UPDATE_LOG = [
       'Items that need a number of one suit (Diamond Lane Dash, Tandems, Convoys) now only accept cards of that suit.',
       'Diamond Convoy bonus is now +25% when the cards played total 30 or more, instead of needing exactly 3 Diamonds.',
       'Item cards: bonuses with a condition now show the condition on one line and the bonus below it, like "If Σ ≥ 30" then "Bonus +25%".',
+      'Item cards: requirements no longer say "Exactly", so "Exactly 4 cards" is now "4 cards", and suit bonuses read "If 4 Heart cards".',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

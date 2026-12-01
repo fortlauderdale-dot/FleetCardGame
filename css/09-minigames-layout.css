@@ -168,3 +168,16 @@
 .matchBottomGrid .matchLeftCol { display: flex; flex-direction: column; gap: 8px; }
 .matchBottomGrid .matchLeftCol > .panel { flex: 1 1 auto; margin: 0; }
 .matchBottomGrid .matchLeftCol > .glitchWarningBanner { margin-top: 0 !important; }
+
+/* Match Game on wide screens: tight box tops, a Jackpot box only as wide as its card, and Pair Rewards spread to fill their box. */
+.matchBottomGrid .panel { padding: 8px 12px 10px !important; }
+.matchBottomGrid .matchHdr { margin-top: 0 !important; margin-bottom: 6px !important; }
+.matchBottomGrid .matchLeftCol > .panel { display: flex; flex-direction: column; }
+.matchBottomGrid .pairRewardsGrid { flex: 1 1 auto; align-content: space-evenly; }
+@media (min-width: 521px) {
+  .matchBottomGrid { grid-template-columns: minmax(0, 1fr) 190px !important; }
+}
+@media (max-width: 520px) {
+  .matchBottomGrid .panel { padding: 6px 8px 8px !important; }
+  .matchBottomGrid .matchHdr { margin-bottom: 4px !important; }
+}

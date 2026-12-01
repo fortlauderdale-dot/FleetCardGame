@@ -544,7 +544,7 @@ const UPDATE_LOG = [
   } },
   { date: '2026-11-30', categories: {
     'Match game': [
-      'World 1 now always has the matching game on row 5. Every route goes through that stop, so it can no longer be skipped.',
+      'World 1 now always has the matching game on row 9, on either the top or bottom stop (it changes each run). It replaces the row 9 Elite, and it is out of sight until you are on row 6, unless you have extra sight.',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

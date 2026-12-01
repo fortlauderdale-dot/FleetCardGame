@@ -97,8 +97,6 @@ function generateMap() {
   nodes[1].forEach((n) => (n.type = 'battle'));
   nodes[2][0] = { type: 'shop', lane: nodes[2][0].lane };
   nodes[castleRow][castleCol] = { type: 'castle', lane: nodes[castleRow][castleCol].lane };
-  // World 1 always has the matching game on row 5. That row is a single node, so every route passes through it.
-  if (RUN.world === 1) nodes[5][0] = { type: 'match_hazard', lane: nodes[5][0].lane };
   const eligible = [];
   for (let r = 0; r < nodes.length; r++)
     for (let c = 0; c < nodes[r].length; c++) if (nodes[r][c].type === 'pending') eligible.push({ r, c });
@@ -197,6 +195,19 @@ function generateMap() {
   // runs instead of the same two always landing in these two slots.
   const shuffledElites = shuffle([...highwayPools.elites]);
   [9, 15].forEach((eliteRow, idx) => {
+    // World 1 has no Elite on row 9. That row holds the matching game on one of its two stops, picked at random each
+    // run, so it can sit on either side. Row 9 is the first row a player with normal sight cannot see from row 5, so
+    // someone with extra sight can spot it early and steer toward it.
+    if (RUN.world === 1 && eliteRow === 9 && nodes[9] && nodes[9].length) {
+      const matchCol = Math.floor(Math.random() * nodes[9].length);
+      nodes[9].forEach((n, c) => {
+        nodes[9][c] =
+          c === matchCol
+            ? { type: 'match_hazard', lane: n.lane }
+            : { type: 'battle', opponent: makeOpponentForRow(9), lane: n.lane };
+      });
+      return;
+    }
     if (nodes[eliteRow] && nodes[eliteRow].length) {
       const col = idx === 0 ? nodes[eliteRow].length - 1 : 0;
       const eliteBase = shuffledElites[idx % shuffledElites.length];

@@ -91,7 +91,7 @@ function itemBonusLineHTML(item, level) {
   // that's never been tuned. Only call it "from tuning" once an actual tuning level (> 0) is
   // contributing to the number; otherwise it's just the item's own built-in bonus.
   const text = item.bonus.condition
-    ? `Bonus <b>+${bonusPct}%</b> if ${bonusConditionText(item.bonus.condition)}`
+    ? `If ${bonusConditionText(item.bonus.condition)}<br>Bonus <b>+${bonusPct}%</b>`
     : level > 0
       ? `Bonus <b>+${bonusPct}%</b> from tuning`
       : `Bonus <b>+${bonusPct}%</b>`;

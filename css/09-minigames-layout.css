@@ -181,3 +181,8 @@
   .matchBottomGrid .panel { padding: 6px 8px 8px !important; }
   .matchBottomGrid .matchHdr { margin-bottom: 4px !important; }
 }
+
+@media (min-width: 521px) {
+  .pairRewardsGrid { font-size: 14px !important; gap: 8px 6px !important; }
+  .pairRewardsGrid .matchSwatch { width: 40px !important; height: 54px !important; font-size: 28px !important; border-radius: 6px !important; }
+}

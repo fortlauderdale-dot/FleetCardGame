@@ -104,10 +104,10 @@ function castleMatchScreen() {
     `grid-template-rows:repeat(2,auto); gap:8px 4px;font-size:11px">
               ${[
                 ['♦', '20 coins', 'r'],
-                ['♣', '1 gem', 'b'],
                 ['♥', '20 health', 'r'],
-                ['♠', '4 energy', 'b'],
                 ['RJ', '3 gems', 'rj'],
+                ['♠', '4 energy', 'b'],
+                ['♣', '1 gem', 'b'],
                 ['BJ', '25 Career Points', 'bj'],
               ]
                 .map(([g, t, k]) => {

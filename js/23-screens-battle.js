@@ -1695,6 +1695,7 @@ function chestDecide(switchIt) {
   c.final = switchIt ? [0, 1, 2].find((k) => k !== c.pick && k !== c.opened) : c.pick;
   c.won = c.final === node.chestWinner;
   const got = grantChestReward(c.won ? node.chestPrize : chestConsolation());
+  c.got = got;
   RUN.lastNotice = c.won ? `Mystery Chests: ${got}.` : `Mystery Chests: empty, but you found ${got}.`;
   node.chestDone = true;
   c.stage = 'done';
@@ -1706,7 +1707,8 @@ function chestScreen(c) {
   const node = RUN.map.nodes[c.row][c.col];
   const prize = node.chestPrize;
   const cons = chestConsolation();
-  const prizeText = prize.kind === 'item' ? `the ${prize.label} Item` : prize.label;
+  const prizeText = prize.kind === 'item' ? 'a grand prize Item' : prize.label;
+  const prizeShort = prize.kind === 'item' ? 'Grand prize' : prize.label;
   let intro;
   if (c.stage === 'pick') intro = `One chest holds ${prizeText}. The other two hold ${cons.label} each. Pick one.`;
   else if (c.stage === 'offer')
@@ -1716,26 +1718,46 @@ function chestScreen(c) {
   else
     intro = c.won
       ? `Chest ${c.final + 1} held ${prizeText}.`
-      : `Chest ${c.final + 1} held ${cons.label}. The prize, ${prizeText}, was in chest ${node.chestWinner + 1}.`;
+      : `Chest ${c.final + 1} held ${cons.label}. The prize, ${prize.kind === 'item' ? 'a grand prize Item' : prize.label}, was in chest ${node.chestWinner + 1}.`;
   const chests = [0, 1, 2]
     .map((i) => {
       const open = c.stage === 'done' || i === c.opened;
       const gone = c.stage === 'offer' && i === c.opened;
-      const inner = open ? (i === node.chestWinner ? prize.label : cons.label) : 'Closed';
+      const inner = open ? (i === node.chestWinner ? prizeShort : cons.label) : 'Closed';
       const cls = open ? (i === node.chestWinner ? 'cacheGreen' : 'cacheTeal') : 'cachePurple';
       const extra = (gone ? ' chestGone' : '') + (c.stage === 'offer' && i === c.pick ? ' chestMine' : '') +
         (c.stage === 'done' && i === c.final ? ' chestMine' : '') + (c.stage === 'done' ? ' chestReveal' : '');
       const attr = c.stage === 'pick' ? `data-chestpick="${i}"` : 'disabled';
       return `<button class="cacheOpt chestBox ${cls}${extra}" ${attr}><span class="chestIcon">${open ? '🔓' : '🧰'}</span><span class="cacheReward">Chest ${
         i + 1
-      }</span><span class="cacheNote">${gone ? 'Removed. It held ' : ''}${inner}</span></button>`;
+      }</span><span class="cacheNote">${inner}</span></button>`;
     })
     .join('');
   let actions = '';
   if (c.stage === 'offer')
     actions = `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="wo-btn amber" data-chestfinal="stay">Stay</button><button class="wo-btn amber" data-chestfinal="switch">Switch</button></div>`;
-  if (c.stage === 'done')
+  if (c.stage === 'done' && !c.won)
     actions = `<div style="text-align:center;margin-top:12px"><button class="wo-btn amber" id="chestDoneBtn">Continue Route</button></div>`;
+  let prizePopup = '';
+  if (c.stage === 'done' && c.won) {
+    const it = prize.kind === 'item' ? ITEMS[prize.itemId] : null;
+    const shown = it
+      ? `<div style="display:flex;justify-content:center;margin:8px 0">${renderStandardItemCard(it)}</div>`
+      : `<div class="treasure-prize" style="text-align:center;font-size:24px;font-weight:700;margin:12px 0">${prize.label}</div>`;
+    const slotNote = it && /no open Item slot/.test(c.got || '') ? `<div class="note" style="text-align:center">${c.got}.</div>` : '';
+    prizePopup = `
+    <div class="map-popup-overlay">
+      <div class="wo" style="width:100%">
+        <div class="wo-stripe"></div>
+        <div class="wo-body">
+          <div class="wo-eyebrow">Mystery Chests</div>
+          <h1>You Won the <em>Grand Prize</em></h1>
+          ${shown}${slotNote}
+          <div style="text-align:center"><button class="wo-btn amber" id="chestDoneBtn">Continue Route</button></div>
+        </div>
+      </div>
+    </div>`;
+  }
   return `
     <div class="map-popup-overlay">
       <div class="wo" style="width:100%">
@@ -1748,5 +1770,5 @@ function chestScreen(c) {
           ${actions}
         </div>
       </div>
-    </div>`;
+    </div>${prizePopup}`;
 }

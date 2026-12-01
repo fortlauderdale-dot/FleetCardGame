@@ -97,6 +97,7 @@ function castleMatchScreen() {
         </div>
         <div class="matchBottomGrid" style="display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); ` +
     `gap:12px; margin-top:16px; align-items:start">
+          <div class="matchLeftCol" style="min-width:0">
           <div class="panel" style="margin:0">
             <div class="hdr" style="margin-bottom:6px;justify-content:center">[ Pair Rewards ]</div>
             <div class="pairRewardsGrid" style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); ` +
@@ -134,7 +135,8 @@ function castleMatchScreen() {
                 })
                 .join('')}
             </div>
-            <div class="glitchWarningBanner">⚠️ Glitch Warning: Flipping a Red Joker and a ` +
+          </div>
+          <div class="glitchWarningBanner">⚠️ Glitch Warning: Flipping a Red Joker and a ` +
     `Black Joker together resets the board.</div>
           </div>
           <div class="panel" style="margin:0;text-align:center">

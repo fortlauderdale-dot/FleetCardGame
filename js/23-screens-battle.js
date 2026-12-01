@@ -1728,7 +1728,7 @@ function chestScreen(c) {
       const extra = (gone ? ' chestGone' : '') + (c.stage === 'offer' && i === c.pick ? ' chestMine' : '') +
         (c.stage === 'done' && i === c.final ? ' chestMine' : '') + (c.stage === 'done' ? ' chestReveal' : '');
       const attr = c.stage === 'pick' ? `data-chestpick="${i}"` : 'disabled';
-      return `<button class="cacheOpt chestBox ${cls}${extra}" ${attr}><span class="chestIcon">${open ? '🔓' : '🧰'}</span><span class="cacheReward">Chest ${
+      return `<button class="cacheOpt chestBox ${cls}${extra}" ${attr}><span class="chestIcon">${iconImg(open ? 'chest-open.png' : 'chest-closed.png', open ? '🔓' : '🧰', 64)}</span><span class="cacheReward">Chest ${
         i + 1
       }</span><span class="cacheNote">${inner}</span></button>`;
     })
@@ -1752,7 +1752,10 @@ function chestScreen(c) {
         <div class="wo-body">
           <div class="wo-eyebrow">Mystery Chests</div>
           <h1>You Won the <em>Grand Prize</em></h1>
-          ${shown}${slotNote}
+          <div style="position:relative">
+            <img src="Icons/grand-prize-burst.png" alt="" class="chestBurst" onerror="this.style.display='none'">
+            <div style="position:relative">${shown}</div>
+          </div>${slotNote}
           <div style="text-align:center"><button class="wo-btn amber" id="chestDoneBtn">Continue Route</button></div>
         </div>
       </div>

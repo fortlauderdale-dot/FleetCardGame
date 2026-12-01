@@ -551,6 +551,7 @@ const UPDATE_LOG = [
       'New stop: three chests, one prize. Pick one and an empty chest is opened. Then you can stay or switch. Switching wins twice as often as staying. Empty chests hold 1 fuel. World 1 has two of these stops, and every other world has one.',
       'Mystery Chests: the opened chest now shakes and is pulled away, showing what it held. Removed the pick labels and the removed text.',
       'Mystery Chests: winning now opens a Grand Prize popup that shows the real Item card instead of just its name.',
+      'Mystery Chests: added chest and map pictures, plus a burst behind the Grand Prize card.',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

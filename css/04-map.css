@@ -475,3 +475,8 @@
 }
 @keyframes chestPop { 0% { transform: scale(0.6); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .chestBox.chestGone, .chestBox .chestIcon { animation: none !important; } }
+
+.chestBox .chestIcon .vart { display: block; margin: 0 auto; }
+.chestBurst { position: absolute; left: 50%; top: 50%; width: 120%; max-width: 340px; transform: translate(-50%, -50%); pointer-events: none; animation: burstSpin 18s linear infinite; }
+@keyframes burstSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .chestBurst { animation: none; } }

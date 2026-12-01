@@ -203,7 +203,8 @@ function nodePopupContent(r, c) {
   if (node.type === 'chest_hazard')
     return {
       title: 'Mystery Chests',
-      art: glyph('🧰'),
+      art: iconImg('node-mystery-chests.png', '🧰', 64),
+      heroImg: 'Icons/node-mystery-chests.png',
       rows: [],
       centerTitle: true,
       extra:
@@ -429,6 +430,7 @@ function mapScreen() {
     chopshop: 'node-chop-shop.png',
     overdrive: 'node-overdrive-bay.png',
     treasure: 'node-supply-cache.png',
+    chest_hazard: 'node-mystery-chests.png',
     castle: 'node-fleet-compound.png',
     plinko_hazard: 'node-fleet-plinko.png',
     blackjack_hazard: 'node-fleet-blackjack.png',

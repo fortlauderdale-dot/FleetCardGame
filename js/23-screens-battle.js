@@ -1720,13 +1720,15 @@ function chestScreen(c) {
   const chests = [0, 1, 2]
     .map((i) => {
       const open = c.stage === 'done' || i === c.opened;
+      const gone = c.stage === 'offer' && i === c.opened;
       const inner = open ? (i === node.chestWinner ? prize.label : cons.label) : 'Closed';
-      const mark = i === c.pick && c.stage === 'offer' ? ' (your pick)' : i === c.final ? ' (your choice)' : '';
       const cls = open ? (i === node.chestWinner ? 'cacheGreen' : 'cacheTeal') : 'cachePurple';
+      const extra = (gone ? ' chestGone' : '') + (c.stage === 'offer' && i === c.pick ? ' chestMine' : '') +
+        (c.stage === 'done' && i === c.final ? ' chestMine' : '') + (c.stage === 'done' ? ' chestReveal' : '');
       const attr = c.stage === 'pick' ? `data-chestpick="${i}"` : 'disabled';
-      return `<button class="cacheOpt ${cls}" ${attr}><span class="cacheReward">${open ? '🔓' : '🧰'} Chest ${
+      return `<button class="cacheOpt chestBox ${cls}${extra}" ${attr}><span class="chestIcon">${open ? '🔓' : '🧰'}</span><span class="cacheReward">Chest ${
         i + 1
-      }</span><span class="cacheNote">${inner}${mark}</span></button>`;
+      }</span><span class="cacheNote">${gone ? 'Removed. It held ' : ''}${inner}</span></button>`;
     })
     .join('');
   let actions = '';

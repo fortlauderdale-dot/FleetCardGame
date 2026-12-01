@@ -459,3 +459,19 @@
 .stopRewardInline {
   margin: 0;
 }
+
+/* Mystery Chests */
+.chestBox { position: relative; }
+.chestBox .chestIcon { font-size: 44px; line-height: 1; display: block; margin-bottom: 4px; }
+.chestBox.chestMine { box-shadow: 0 0 0 2px var(--blue) inset, 0 0 14px rgba(74, 95, 199, 0.65); }
+.chestBox.chestGone { animation: chestPull 0.9s ease-out forwards; pointer-events: none; }
+.chestBox.chestGone .chestIcon { animation: chestShake 0.35s ease-in-out 2; }
+.chestBox.chestReveal .chestIcon { animation: chestPop 0.4s ease-out; }
+@keyframes chestShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+@keyframes chestPull {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  40% { transform: translateY(0) scale(1.06); opacity: 1; }
+  100% { transform: translateY(26px) scale(0.82); opacity: 0.4; filter: grayscale(0.8); }
+}
+@keyframes chestPop { 0% { transform: scale(0.6); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .chestBox.chestGone, .chestBox .chestIcon { animation: none !important; } }

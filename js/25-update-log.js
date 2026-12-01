@@ -544,7 +544,7 @@ const UPDATE_LOG = [
   } },
   { date: '2026-11-30', categories: {
     'Match game': [
-      'The matching game is now guaranteed in every world. It sits on row 3 across from the Dealership, so you choose one or the other. The row 9 Elite is back in World 1.',
+      'The matching game is now guaranteed in every world. It sits across from the Dealership early in the world, so you choose one or the other. The row 9 Elite is back in World 1.',
       'Routes no longer merge until the Fleet Compound and the boss. The early map now splits and stays split, so the path you pick matters.',
     ],
     'Mystery Chests': [

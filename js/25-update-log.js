@@ -544,7 +544,11 @@ const UPDATE_LOG = [
   } },
   { date: '2026-11-30', categories: {
     'Match game': [
-      'World 1 now always has the matching game on row 9, on either the top or bottom stop (it changes each run). It replaces the row 9 Elite, and it is out of sight until you are on row 6, unless you have extra sight.',
+      'The matching game is now guaranteed in every world. It sits on row 3 across from the Dealership, so you choose one or the other. The row 9 Elite is back in World 1.',
+      'Routes no longer merge until the Fleet Compound and the boss. The early map now splits and stays split, so the path you pick matters.',
+    ],
+    'Mystery Chests': [
+      'New stop: three chests, one prize. Pick one and an empty chest is opened. Then you can stay or switch. Switching wins twice as often as staying. Empty chests hold 1 fuel. World 1 has two of these stops, and every other world has one.',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

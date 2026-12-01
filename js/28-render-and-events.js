@@ -112,7 +112,7 @@ function render(html) {
   if (typeof musicSync === 'function') musicSync();
   const mw = app.querySelector('.mapwrap');
 
-  if (mw && !GARAGE_POPUP && !TREASURE_POPUP) {
+  if (mw && !GARAGE_POPUP && !TREASURE_POPUP && !CHEST_POPUP) {
     mw.scrollLeft = MAP_SCROLL_X;
     mw.onscroll = () => {
       MAP_SCROLL_X = mw.scrollLeft;
@@ -1123,6 +1123,14 @@ function render(html) {
   if (leaveTreasureBtn)
     leaveTreasureBtn.onclick = () => {
       TREASURE_POPUP = null;
+      render(mapScreen());
+    };
+  app.querySelectorAll('[data-chestpick]').forEach((el) => (el.onclick = () => chestPickOne(+el.dataset.chestpick)));
+  app.querySelectorAll('[data-chestfinal]').forEach((el) => (el.onclick = () => chestDecide(el.dataset.chestfinal === 'switch')));
+  const chestDoneBtn = document.getElementById('chestDoneBtn');
+  if (chestDoneBtn)
+    chestDoneBtn.onclick = () => {
+      CHEST_POPUP = null;
       render(mapScreen());
     };
   app.querySelectorAll('[data-cachechoice]').forEach(

@@ -18,8 +18,9 @@ function generateMap() {
   const nodes = [],
     edges = [];
   const castleRow = 10;
-  // The Fleet Compound row is always a single node in every world, so every route passes through it.
-  const rowCounts = [1, 2, 1, 2, 3, 1, 2, 3, 2, 2, 1, 2, 3, 2, 2, 3, 2, 2, 3, 2];
+  // Rows 2 and 5 now have two stops each, so the early map is a real fork: the Dealership on one side and the
+  // matching game on the other. Routes only merge again at the Fleet Compound (row 10) and the boss.
+  const rowCounts = [1, 2, 2, 2, 3, 2, 2, 3, 2, 2, 1, 2, 3, 2, 2, 3, 2, 2, 3, 2];
   const castleCol = 0;
   const worldMultiplier = RUN.worldMultiplier || 1.0;
   const highwayPools = WORLD_POOLS_BY_WORLD[RUN.world] || WORLD_1_POOLS;
@@ -95,7 +96,12 @@ function generateMap() {
     }
   }
   nodes[1].forEach((n) => (n.type = 'battle'));
-  nodes[2][0] = { type: 'shop', lane: nodes[2][0].lane };
+  // Row 2 is the fork: the Dealership and the matching game, on random sides each run.
+  {
+    const shopCol = Math.random() < 0.5 ? 0 : 1;
+    nodes[2][shopCol] = { type: 'shop', lane: nodes[2][shopCol].lane };
+    nodes[2][1 - shopCol] = { type: 'match_hazard', lane: nodes[2][1 - shopCol].lane };
+  }
   nodes[castleRow][castleCol] = { type: 'castle', lane: nodes[castleRow][castleCol].lane };
   const eligible = [];
   for (let r = 0; r < nodes.length; r++)
@@ -122,11 +128,11 @@ function generateMap() {
     auction_hazard: 1,
     match_hazard: 1,
   };
-  const typeCounts = { shop: 1, ...(RUN.world === 1 ? { match_hazard: 1 } : {}) };
+  const typeCounts = { shop: 1, match_hazard: 1 };
   function pickNodeTypeCapped() {
     for (let attempt = 0; attempt < 12; attempt++) {
       const t = pickNodeType();
-      const cap = t === 'match_hazard' && RUN.world !== 1 ? null : TYPE_CAPS[t];
+      const cap = TYPE_CAPS[t];
       if (cap == null || (typeCounts[t] || 0) < cap) {
         typeCounts[t] = (typeCounts[t] || 0) + 1;
         return t;
@@ -195,19 +201,6 @@ function generateMap() {
   // runs instead of the same two always landing in these two slots.
   const shuffledElites = shuffle([...highwayPools.elites]);
   [9, 15].forEach((eliteRow, idx) => {
-    // World 1 has no Elite on row 9. That row holds the matching game on one of its two stops, picked at random each
-    // run, so it can sit on either side. Row 9 is the first row a player with normal sight cannot see from row 5, so
-    // someone with extra sight can spot it early and steer toward it.
-    if (RUN.world === 1 && eliteRow === 9 && nodes[9] && nodes[9].length) {
-      const matchCol = Math.floor(Math.random() * nodes[9].length);
-      nodes[9].forEach((n, c) => {
-        nodes[9][c] =
-          c === matchCol
-            ? { type: 'match_hazard', lane: n.lane }
-            : { type: 'battle', opponent: makeOpponentForRow(9), lane: n.lane };
-      });
-      return;
-    }
     if (nodes[eliteRow] && nodes[eliteRow].length) {
       const col = idx === 0 ? nodes[eliteRow].length - 1 : 0;
       const eliteBase = shuffledElites[idx % shuffledElites.length];
@@ -216,6 +209,23 @@ function generateMap() {
       nodes[eliteRow][col] = { type: 'battle', opponent: eliteOpp, lane: nodes[eliteRow][col].lane };
     }
   });
+  // Monty Hall chest: one per world, and two in World 1 (one in each half). It replaces a regular fight, never an
+  // Elite, the opening rows, or the Fleet Compound.
+  {
+    const ranges = RUN.world === 1 ? [[3, 9], [11, 19]] : [[3, 19]];
+    ranges.forEach(([lo, hi]) => {
+      const spots = [];
+      for (let r = lo; r <= hi; r++) {
+        if (r === castleRow) continue;
+        nodes[r].forEach((n, c) => {
+          if (n.type === 'battle' && n.opponent && !/\[Elite\]/.test(n.opponent.name || '')) spots.push({ r, c });
+        });
+      }
+      if (!spots.length) return;
+      const { r, c } = spots[Math.floor(Math.random() * spots.length)];
+      nodes[r][c] = { type: 'chest_hazard', lane: nodes[r][c].lane };
+    });
+  }
   // Every pending node was handed an opponent while the map was being built, including the ones that later turned
   // into shops, rests and other stops. Those discarded picks used up the pool, which is why the same opponent kept
   // showing up. Now that the layout is final, clear the usage counts and pick again, in row order, for only the
@@ -528,6 +538,8 @@ function selectNode(row, col) {
       TREASURE_POPUP = found;
       render(mapScreen());
     }
+  } else if (node.type === 'chest_hazard') {
+    openChestGame(row, col);
   } else if (node.type === 'match_hazard') {
     openMatchGame();
     MATCH_RETURN_TO_MAP = true;
@@ -604,6 +616,10 @@ function reenterCurrentNode(row, col) {
   if (node.type === 'overdrive') {
     RETURN_TO_CASTLE_MENU = false;
     render(overdriveBayScreen('map'));
+    return;
+  }
+  if (node.type === 'chest_hazard') {
+    openChestGame(row, col);
     return;
   }
   render(mapScreen());

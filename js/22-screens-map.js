@@ -47,6 +47,7 @@ function currencyBar(extraHTML = '') {
 
 let MAP_POPUP = null;
 let TREASURE_POPUP = null;
+let CHEST_POPUP = null;
 let GARAGE_POPUP = false;
 let GARAGE_MESSAGE = '';
 let ART_ZOOM = null;
@@ -197,6 +198,17 @@ function nodePopupContent(r, c) {
             'reward of coins, fuel, gems, energy, or Career Points.'
           : 'One random reward: coins, fuel, gems, energy, or ' + 'Career Points.'
       }</div>`,
+      actionLabel: 'Go Here',
+    };
+  if (node.type === 'chest_hazard')
+    return {
+      title: 'Mystery Chests',
+      art: glyph('🧰'),
+      rows: [],
+      centerTitle: true,
+      extra:
+        `<div class="note" style="text-align:center">Three chests, one prize. Pick one, ` +
+        `then you get a chance to switch. Every other chest holds 1 fuel.</div>`,
       actionLabel: 'Go Here',
     };
   if (node.type === 'match_hazard')
@@ -401,6 +413,7 @@ function mapScreen() {
     treasure: ICON.gift,
     castle: ICON.castle,
     match_hazard: JOKER_MAP_ICON,
+    chest_hazard: '🧰',
     plinko_hazard: '🎯',
     blackjack_hazard: '♠️',
     poker_hazard: '♣️',
@@ -431,6 +444,7 @@ function mapScreen() {
     treasure: 'Supply Cache',
     castle: 'Fleet Compound',
     match_hazard: 'Grid Anomaly',
+    chest_hazard: 'Mystery Chests',
     plinko_hazard: 'Fleet Plinko',
     blackjack_hazard: 'Fleet Blackjack',
     poker_hazard: 'Fleet Poker',
@@ -492,6 +506,8 @@ function mapScreen() {
       else if (node.type === 'castle') tip = 'Choose battles, shopping, refueling, a matching game, or other rewards.';
       else if (node.type === 'match_hazard')
         tip = 'Grid Anomaly Detected: Tap to hack the Carnival Board ' + 'for extra fleet gear.';
+      else if (node.type === 'chest_hazard')
+        tip = 'Mystery Chests: pick one, then choose to stay or switch for a prize.';
       else if (node.type === 'plinko_hazard')
         tip = 'A Plinko board found out on the road: drop chips for ' + 'coins, fuel, or gems.';
       else if (node.type === 'blackjack_hazard')
@@ -532,7 +548,7 @@ function mapScreen() {
             `class="wo-eyebrow">Fleet Onboarding</div><h3>Welcome, ${parsedName}!</h3><p>Click the node to ` +
             `the left to start your journey.</p></div>`
         : '';
-    })()}</div>${MAP_POPUP ? nodePopupScreen(MAP_POPUP.row, MAP_POPUP.col) : ''}${TREASURE_POPUP ? treasureScreen(TREASURE_POPUP) : ''}${GARAGE_POPUP ? garageScreen(GARAGE_MESSAGE) : ''}${MATCH_OVERLAY_ACTIVE ? castleMatchScreen() : ''}${RULES_NOTE_POPUP ? rulesNotePopupHTML() : ''}</div>` +
+    })()}</div>${MAP_POPUP ? nodePopupScreen(MAP_POPUP.row, MAP_POPUP.col) : ''}${TREASURE_POPUP ? treasureScreen(TREASURE_POPUP) : ''}${CHEST_POPUP ? chestScreen(CHEST_POPUP) : ''}${GARAGE_POPUP ? garageScreen(GARAGE_MESSAGE) : ''}${MATCH_OVERLAY_ACTIVE ? castleMatchScreen() : ''}${RULES_NOTE_POPUP ? rulesNotePopupHTML() : ''}</div>` +
     `<div class="regionCaption">World ${RUN.world}: ${WORLD_NAMES[RUN.world] || WORLD_NAMES[1]}</div></div></div>`
   );
 }

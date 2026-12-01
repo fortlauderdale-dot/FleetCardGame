@@ -1599,3 +1599,152 @@ function upgradeScreen() {
   `
   );
 }
+
+// ██ Mystery Chests (Monty Hall) ████████████████████████████████████████████████████
+// Three chests, one prize. The player picks one, one empty chest is opened, and the player may stay or switch.
+// Staying wins 1 time in 3, switching wins 2 times in 3. Every empty chest holds 1 fuel.
+function chestConsolation() {
+  return usesCoinTravel()
+    ? { kind: 'coins', amount: FUEL_COIN_VALUE, label: `${FUEL_COIN_VALUE} coins` }
+    : { kind: 'fuel', amount: 1, label: '1 fuel' };
+}
+function rollChestPrize() {
+  const row = Math.max(0, RUN.currentRow || 0);
+  const roll = Math.random();
+  if (roll < 0.4) {
+    const ownedIds = new Set(RUN.hero?.items || []);
+    const starterIds = new Set(RUN.starterItemIds || []);
+    const pool = Object.values(ITEMS).filter(
+      (it) =>
+        it.cost >= 65 &&
+        it.cost <= 100 &&
+        (it.minRow == null || it.minRow <= row) &&
+        it.kind !== 'storage' &&
+        it.kind !== 'curse' &&
+        !(it.kind === 'hex' && (RUN.world || 1) < HEX_SHOP_MIN_WORLD) &&
+        (!ownedIds.has(it.id) || starterIds.has(it.id))
+    );
+    if (pool.length) {
+      const it = pool[Math.floor(Math.random() * pool.length)];
+      return { kind: 'item', itemId: it.id, label: it.name };
+    }
+  }
+  if (roll < 0.65) {
+    const amount = 80 + 10 * Math.floor(Math.random() * 5);
+    return { kind: 'coins', amount, label: `${amount} coins` };
+  }
+  if (roll < 0.85) return { kind: 'gems', amount: 4, label: '4 gems' };
+  return { kind: 'energy', amount: 15, label: '15 energy' };
+}
+function grantChestReward(r) {
+  if (r.kind === 'coins') {
+    const before = RUN.chips;
+    RUN.chips = Math.min(999, RUN.chips + r.amount);
+    return `${RUN.chips - before} coins`;
+  }
+  if (r.kind === 'fuel') {
+    RUN.fuel = Math.min(RUN.maxFuel, RUN.fuel + r.amount);
+    return `${r.amount} fuel`;
+  }
+  if (r.kind === 'gems') {
+    RUN.gems = Math.min(RUN.maxGems, RUN.gems + r.amount);
+    return `${r.amount} gems`;
+  }
+  if (r.kind === 'energy') {
+    RUN.energy = Math.min(RUN.maxEnergy, RUN.energy + r.amount);
+    return `${r.amount} energy`;
+  }
+  const it = ITEMS[r.itemId];
+  if (!it) return 'nothing';
+  if (!it.weightless && equippedItemCount(RUN.hero) >= RUN.itemCap) {
+    const back = Math.floor((it.cost || 40) / 2);
+    RUN.chips = Math.min(999, RUN.chips + back);
+    return `${it.name} (no open Item slot, so it paid ${back} coins instead)`;
+  }
+  RUN.hero.items.push(r.itemId);
+  return `${it.name}, added to your Fleet`;
+}
+function openChestGame(row, col) {
+  const node = RUN.map.nodes[row][col];
+  if (node.chestDone) {
+    RUN.lastNotice = 'These chests have already been opened.';
+    render(mapScreen());
+    return;
+  }
+  if (!node.chestPrize) {
+    node.chestPrize = rollChestPrize();
+    node.chestWinner = Math.floor(Math.random() * 3);
+    saveRun();
+  }
+  CHEST_POPUP = { row, col, stage: 'pick', pick: null, opened: null, final: null, won: false };
+  playSfx('open');
+  render(mapScreen());
+}
+function chestPickOne(i) {
+  const c = CHEST_POPUP;
+  const node = RUN.map.nodes[c.row][c.col];
+  c.pick = i;
+  const empties = [0, 1, 2].filter((k) => k !== i && k !== node.chestWinner);
+  c.opened = empties[Math.floor(Math.random() * empties.length)];
+  c.stage = 'offer';
+  render(mapScreen());
+}
+function chestDecide(switchIt) {
+  const c = CHEST_POPUP;
+  const node = RUN.map.nodes[c.row][c.col];
+  c.final = switchIt ? [0, 1, 2].find((k) => k !== c.pick && k !== c.opened) : c.pick;
+  c.won = c.final === node.chestWinner;
+  const got = grantChestReward(c.won ? node.chestPrize : chestConsolation());
+  RUN.lastNotice = c.won ? `Mystery Chests: ${got}.` : `Mystery Chests: empty, but you found ${got}.`;
+  node.chestDone = true;
+  c.stage = 'done';
+  saveRun();
+  playSfx('open');
+  render(mapScreen());
+}
+function chestScreen(c) {
+  const node = RUN.map.nodes[c.row][c.col];
+  const prize = node.chestPrize;
+  const cons = chestConsolation();
+  const prizeText = prize.kind === 'item' ? `the ${prize.label} Item` : prize.label;
+  let intro;
+  if (c.stage === 'pick') intro = `One chest holds ${prizeText}. The other two hold ${cons.label} each. Pick one.`;
+  else if (c.stage === 'offer')
+    intro = `Chest ${c.opened + 1} was opened and it holds ${cons.label}. Stay with chest ${c.pick + 1}, or switch to chest ${
+      [0, 1, 2].find((k) => k !== c.pick && k !== c.opened) + 1
+    }?`;
+  else
+    intro = c.won
+      ? `Chest ${c.final + 1} held ${prizeText}.`
+      : `Chest ${c.final + 1} held ${cons.label}. The prize, ${prizeText}, was in chest ${node.chestWinner + 1}.`;
+  const chests = [0, 1, 2]
+    .map((i) => {
+      const open = c.stage === 'done' || i === c.opened;
+      const inner = open ? (i === node.chestWinner ? prize.label : cons.label) : 'Closed';
+      const mark = i === c.pick && c.stage === 'offer' ? ' (your pick)' : i === c.final ? ' (your choice)' : '';
+      const cls = open ? (i === node.chestWinner ? 'cacheGreen' : 'cacheTeal') : 'cachePurple';
+      const attr = c.stage === 'pick' ? `data-chestpick="${i}"` : 'disabled';
+      return `<button class="cacheOpt ${cls}" ${attr}><span class="cacheReward">${open ? '🔓' : '🧰'} Chest ${
+        i + 1
+      }</span><span class="cacheNote">${inner}${mark}</span></button>`;
+    })
+    .join('');
+  let actions = '';
+  if (c.stage === 'offer')
+    actions = `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="wo-btn amber" data-chestfinal="stay">Stay</button><button class="wo-btn amber" data-chestfinal="switch">Switch</button></div>`;
+  if (c.stage === 'done')
+    actions = `<div style="text-align:center;margin-top:12px"><button class="wo-btn amber" id="chestDoneBtn">Continue Route</button></div>`;
+  return `
+    <div class="map-popup-overlay">
+      <div class="wo" style="width:100%">
+        <div class="wo-stripe"></div>
+        <div class="wo-body">
+          <div class="wo-eyebrow">Mystery Chests</div>
+          <h1>${c.stage === 'done' ? (c.won ? 'Prize <em>Won</em>' : 'Better <em>Luck Next Time</em>') : 'Pick a <em>Chest</em>'}</h1>
+          <div class="note" style="text-align:center;margin-bottom:10px">${intro}</div>
+          <div class="cacheGrid">${chests}</div>
+          ${actions}
+        </div>
+      </div>
+    </div>`;
+}

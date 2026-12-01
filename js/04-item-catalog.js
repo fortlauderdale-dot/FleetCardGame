@@ -27,7 +27,7 @@ const ITEMS = {
   diamond_draw: {
     id: 'diamond_draw', name: 'Diamond Lane Dash', cost: 55, maxCards: 3, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♦', count: 1 }, baseMult: 1, drawAmount: 1, drawPerLevel: 0,
-    note: `Needs at least 1 ${kw('Diamond')}. Deals damage and draws 1 card immediately.`
+    note: `Only ${kw('Diamond')} cards can be played here, and you need at least 1. Deals damage and draws 1 card immediately.`
   },
   all_points: {
     id: 'all_points', name: 'Aussie Flush', cost: 80, maxCards: 4, usesPerTurn: 1, usesPerTurnPerLevel: 1, minRow: 3,
@@ -458,9 +458,9 @@ const ITEMS = {
   diamond_run: {
     id: 'diamond_run', name: 'Diamond Convoy', cost: 65, maxCards: 4, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♦', count: 1 }, baseMult: 1,
-    bonus: { base: 0.25, perLevel: 0.2, maxLevel: 3, condition: { type: 'suitCount', suit: '♦', count: 3 } },
-    note: (`Needs at least 1 Diamond among your played cards. ${SIGMA_TIP} for damage, plus 25% ` +
-      `more if you play 3 or more Diamonds.`)
+    bonus: { base: 0.25, perLevel: 0.2, maxLevel: 3, condition: { type: 'sumThreshold', min: 31 } },
+    note: (`Only ${kw('Diamond')} cards can be played here, and you need at least 1. ${SIGMA_TIP} for damage, plus 25% ` +
+      `more if the total is greater than 30.`)
   },
   starter_red_tap: {
     id: 'starter_red_tap', name: 'Brake Light Tap', cost: 45, sellValue: 22, maxCards: 5, usesPerTurn: 1,
@@ -475,23 +475,23 @@ const ITEMS = {
   spade_tandem: {
     id: 'spade_tandem', name: 'Spade Tandem', cost: 50, maxCards: 3, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♠', count: 2 }, baseMult: 1.2,
-    bonus: { base: 0, perLevel: 0.2, maxLevel: 3 }, note: `Needs at least 2 ${kw('Spade')} among your played cards.`
+    bonus: { base: 0, perLevel: 0.2, maxLevel: 3 }, note: `Only ${kw('Spade')} cards can be played here, and you need at least 2.`
   },
   heart_tandem: {
     id: 'heart_tandem', name: 'Heart Tandem', cost: 50, maxCards: 3, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♥', count: 2 }, baseMult: 1.2,
-    bonus: { base: 0, perLevel: 0.2, maxLevel: 3 }, note: `Needs at least 2 ${kw('Heart')} among your played cards.`
+    bonus: { base: 0, perLevel: 0.2, maxLevel: 3 }, note: `Only ${kw('Heart')} cards can be played here, and you need at least 2.`
   },
   club_tandem: {
     id: 'club_tandem', name: 'Club Tandem', cost: 50, maxCards: 3, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♣', count: 2 }, baseMult: 1.2,
-    bonus: { base: 0, perLevel: 0.2, maxLevel: 3 }, note: `Needs at least 2 ${kw('Club')} among your played cards.`
+    bonus: { base: 0, perLevel: 0.2, maxLevel: 3 }, note: `Only ${kw('Club')} cards can be played here, and you need at least 2.`
   },
   diamond_tandem: {
     id: 'diamond_tandem', name: 'Diamond Tandem', cost: 50, maxCards: 3, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♦', count: 2 }, baseMult: 1.2,
     bonus: { base: 0, perLevel: 0.2, maxLevel: 3 },
-    note: `Needs at least 2 ${kw('Diamond')} among your played cards.`
+    note: `Only ${kw('Diamond')} cards can be played here, and you need at least 2.`
   },
   red_light_runner: {
     id: 'red_light_runner', name: 'Red Light Runner', cost: 50, maxCards: 3, usesPerTurn: 1, usesPerTurnPerLevel: 1,
@@ -506,15 +506,15 @@ const ITEMS = {
   club_run: { id: 'club_run', name: 'Club Convoy', cost: 65, maxCards: 4, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♣', count: 3 }, baseMult: 1.3,
     bonus: { base: 0, perLevel: 0.2, maxLevel: 3 },
-    note: 'Needs at least 3 Clubs among your played cards.' },
+    note: 'Only Clubs can be played here, and you need at least 3.' },
   spade_run: { id: 'spade_run', name: 'Spade Convoy', cost: 65, maxCards: 4, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♠', count: 3 }, baseMult: 1.3,
     bonus: { base: 0, perLevel: 0.2, maxLevel: 3 },
-    note: 'Needs at least 3 Spades among your played cards.' },
+    note: 'Only Spades can be played here, and you need at least 3.' },
   heart_run: { id: 'heart_run', name: 'Heart Convoy', cost: 65, maxCards: 4, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'suitCount', suit: '♥', count: 3 }, baseMult: 1.3,
     bonus: { base: 0, perLevel: 0.2, maxLevel: 3 },
-    note: 'Needs at least 3 Hearts among your played cards.' },
+    note: 'Only Hearts can be played here, and you need at least 3.' },
   odd_job: { id: 'odd_job', name: 'Odd Shift', cost: 75, maxCards: 5, usesPerTurn: 1, usesPerTurnPerLevel: 1,
     condition: { type: 'parity', parity: 'odd', mode: 'all' }, baseMult: 1.2,
     bonus: { base: 0, perLevel: 0.25, maxLevel: 3 },

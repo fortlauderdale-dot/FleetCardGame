@@ -561,6 +561,8 @@ const UPDATE_LOG = [
       'Match Game: the Diamond, Club and Spade symbols in Pair Rewards are bigger so they match the Heart.',
       'Item cards: suit requirements now read as words, like "2-3 Diamond cards", instead of a number next to a tiny playing card.',
       'Item cards: the yellow bonus and storage lines also use suit words, like "Bonus +25% if 3 Diamond" and "Holds up to 3 Diamond cards".',
+      'Items that need a number of one suit (Diamond Lane Dash, Tandems, Convoys) now only accept cards of that suit.',
+      'Diamond Convoy bonus is now +25% when the cards played total more than 30, instead of needing exactly 3 Diamonds.',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

@@ -99,6 +99,10 @@ function assignSelectedTo(slotKey) {
       return true;
     });
   }
+  // An Item that asks for a number of one suit only takes cards of that suit, so you can't pad it with anything else.
+  if (item.condition && item.condition.type === 'suitCount') {
+    candidates = candidates.filter((i) => BATTLE.hand[i].suit === item.condition.suit);
+  }
   const take = candidates.slice(0, room);
 
   BATTLE.slots[slotKey].push(...take);

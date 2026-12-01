@@ -214,14 +214,13 @@ function nodePopupContent(r, c) {
     };
   if (node.type === 'match_hazard')
     return {
-      title: 'Grid Anomaly',
+      title: 'Match Game',
       art: glyph(JOKER_MAP_ICON),
       heroImg: 'Hazards/joker-map.png',
       rows: [],
       centerTitle: true,
       extra:
-        `<div class="note" style="text-align:center">Grid ` +
-        `Anomaly Detected: Tap to hack the Carnival Board for extra fleet gear.</div>`,
+        `<div class="note" style="text-align:center">Tap to play the Match Game for extra fleet gear.</div>`,
       actionLabel: 'Go Here',
     };
   if (node.type === 'plinko_hazard')
@@ -445,7 +444,7 @@ function mapScreen() {
     overdrive: 'Overdrive Bay',
     treasure: 'Supply Cache',
     castle: 'Fleet Compound',
-    match_hazard: 'Grid Anomaly',
+    match_hazard: 'Match Game',
     chest_hazard: 'Mystery Chests',
     plinko_hazard: 'Fleet Plinko',
     blackjack_hazard: 'Fleet Blackjack',
@@ -507,7 +506,7 @@ function mapScreen() {
       else if (node.type === 'overdrive') tip = 'Spend coins to add uses per turn to your equipped Items.';
       else if (node.type === 'castle') tip = 'Choose battles, shopping, refueling, a matching game, or other rewards.';
       else if (node.type === 'match_hazard')
-        tip = 'Grid Anomaly Detected: Tap to hack the Carnival Board ' + 'for extra fleet gear.';
+        tip = 'Match Game: tap to play for extra fleet gear.';
       else if (node.type === 'chest_hazard')
         tip = 'Mystery Chests: pick one, then choose to stay or switch for a prize.';
       else if (node.type === 'plinko_hazard')

@@ -86,6 +86,7 @@ const UPDATE_LOG = [
         'repeated what the card already shows.'),
     ],
     'Match game': [
+      'The map stop for the matching game is now called the Match Game instead of Grid Anomaly.',
       ('Fixed the Fleet Carnival matching game showing 50 Career Points for a Black Joker match ' +
         'when it actually pays 25.'),
       'Red Joker and Black Joker now use distinct colors, so the two are easy to tell apart at a glance.',

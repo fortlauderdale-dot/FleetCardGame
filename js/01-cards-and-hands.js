@@ -51,7 +51,7 @@ function rankSuitMiniCardHTML(rank, suit) {
 function stashHoldsLineHTML(item) {
   const holdsWord = `<span class="hoverTip" data-title="Click a stored card to take it back.">Holds</span>`;
   if (item.acceptFilter?.suit)
-    return `${holdsWord} up to ${item.maxStore} ${suitMicroCardHTML(item.acceptFilter.suit)}`;
+    return `${holdsWord} up to ${item.maxStore} ${suitWordHTML(item.acceptFilter.suit)} cards`;
   if (item.acceptFilter?.color)
     return `${holdsWord} up to ${item.maxStore} ${item.acceptFilter.color === 'red' ? 'Red' : 'Black'} ` + `cards`;
   return `${holdsWord} up to ${item.maxStore} cards of any kind`;

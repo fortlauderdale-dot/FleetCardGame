@@ -560,6 +560,7 @@ const UPDATE_LOG = [
       'Match Game: Pair Rewards are reordered to Diamond, Heart, Red Joker on top and Spade, Club, Black Joker below, and the pictures are larger on wide screens.',
       'Match Game: the Diamond, Club and Spade symbols in Pair Rewards are bigger so they match the Heart.',
       'Item cards: suit requirements now read as words, like "2-3 Diamond cards", instead of a number next to a tiny playing card.',
+      'Item cards: the yellow bonus and storage lines also use suit words, like "Bonus +25% if 3 Diamond" and "Holds up to 3 Diamond cards".',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +

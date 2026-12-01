@@ -72,7 +72,7 @@ function checkCondition(cond, cards) {
   return result;
 }
 function bonusConditionText(cond) {
-  if (cond?.type === 'suitCount') return `${cond.count}${suitMicroCardHTML(cond.suit)}`;
+  if (cond?.type === 'suitCount') return `${cond.count} ${suitWordHTML(cond.suit)}`;
   return `${describeCondition(cond)}`;
 }
 function itemBonusLineHTML(item, level) {

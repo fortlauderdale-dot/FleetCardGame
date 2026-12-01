@@ -127,7 +127,7 @@ function castleMatchScreen() {
                   const col = k === 'r' ? '#c62828' : '#1a1a2e';
                   return (
                     `<div style="display:flex;align-items:center;gap:5px;min-width:0"><span ` +
-                    `style="flex:none;width:26px;height:35px;border-radius:4px;box-sizing:border-box;display:flex;` +
+                    `class="matchSwatch" style="flex:none;width:26px;height:35px;border-radius:4px;box-sizing:border-box;display:flex;` +
                     `align-items:center;justify-content:center;font-size:20px;font-weight:800;line-height:1;` +
                     `color:${col};${bg}">${face}</span><span style="min-width:0">${t}</span></div>`
                   );

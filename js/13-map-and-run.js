@@ -925,7 +925,7 @@ function matchVisitTallyLabel(st) {
 function jackpotPreviewCardHTML(st) {
   const item = ITEMS[st.matchJackpotItemId];
   if (!item) return '<div class="note">No item available</div>';
-  return `<div style="max-width:150px;margin:6px auto 0">${renderStandardItemCard(item, {})}</div>`;
+  return `<div class="jackpotCardWrap" style="max-width:150px;margin:6px auto 0">${renderStandardItemCard(item, {})}</div>`;
 }
 // Full reset of the shared matching-game board: wipes every matched pair and reshuffles fresh next
 // time it's opened. Only two things should ever call this - starting a new run (the fresh RUN object

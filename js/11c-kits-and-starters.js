@@ -100,7 +100,7 @@
   O({ id: 'k_dive_bomb', name: 'Dive Bomb', maxCards: 3, condition: { type: 'parity', parity: 'odd', count: 3 }, flatAmount: 22, note: 'Needs 3 odd cards. Attack 22.' });
   O({ id: 'k_flip_flop', name: 'Flip Flop Slap', maxCards: 4, condition: { type: 'colorCount', color: 'blk', count: 2 }, flatAmount: 14, note: 'Needs 2 black cards. Attack 14.' });
   O({ id: 'k_aloe', name: 'Aloe Rub', maxCards: 4, condition: { type: 'colorCount', color: 'red', count: 2 }, flatAmount: 0, healSelf: 10, note: 'Needs 2 red cards. Heals itself 10.' });
-  O({ id: 'k_dig_out', name: 'Dig Out', maxCards: 5, condition: { type: 'sumExact', value: 20, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 20. It runs away with everything it stole. You get no rewards.' });
+  O({ id: 'k_dig_out', name: 'Dig Out', maxCards: 5, condition: { type: 'sumExact', value: 48, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 48. It runs away with everything it stole. You get no rewards.' });
   O({ id: 'k_beep', name: 'Beep', maxCards: 1, condition: any1, flatAmount: 3, opponentEffect: 'stealCoins', stealAmount: 4, drawAmount: 1, drawVisible: true, note: 'Plays its highest card. Attack 3, steals 4 coins, draws 1 card face up.' });
   O({ id: 'k_pinch', name: 'Pinch', maxCards: 3, condition: { type: 'sumExact', value: 10 }, flatAmount: 18, note: 'Cards add to exactly 10. Attack 18.' });
   O({ id: 'k_shell_up', name: 'Shell Up', maxCards: 1, condition: { type: 'rankMax', max: 4, exactCount: 1 }, flatAmount: 0, opponentEffect: 'reinforceArmor', reinforceAmount: 10, note: 'One card, rank 4 or lower. Gains 10 armor.' });
@@ -110,11 +110,11 @@
   O({ id: 'k_gator_lurk', name: 'Lurk', maxCards: 4, condition: { type: 'colorCount', color: 'blk', count: 3 }, flatAmount: 0, opponentEffect: 'doubleNext', note: 'Needs 3 black cards. Its next attack does double.' });
   O({ id: 'k_mosquito_bite', name: 'Bite', maxCards: 4, condition: { type: 'colorCount', color: 'red', count: 3 }, flatAmount: 0, opponentEffect: 'takeCard', drawAmount: 1, note: 'Needs 3 red cards. Takes a card from your hand and draws 1.' });
   O({ id: 'k_mosquito_itch', name: 'Itch', maxCards: 3, condition: { type: 'suitCount', suit: '♥', count: 2 }, flatAmount: 12, note: 'Needs 2 hearts. Attack 12.' });
-  O({ id: 'k_constrict', name: 'Constrict', maxCards: 3, condition: { type: 'sumThreshold', min: 24 }, flatAmount: 24, note: 'Cards add to 24+. Attack 24.' });
-  O({ id: 'k_venom_spit', name: 'Venom Spit', maxCards: 1, usesPerTurn: 2, condition: { type: 'rankMin', min: 10, exactCount: 1 }, flatAmount: 14, kind: 'poison', note: 'One card, rank 10 or higher. Attack 14 and poison. Can fire twice a turn.' });
+  O({ id: 'k_constrict', name: 'Constrict', maxCards: 3, condition: { type: 'sumThreshold', min: 24 }, flatAmount: 18, note: 'Cards add to 24+. Attack 18.' });
+  O({ id: 'k_venom_spit', name: 'Venom Spit', maxCards: 1, usesPerTurn: 2, condition: { type: 'rankMin', min: 10, exactCount: 1 }, flatAmount: 9, kind: 'poison', note: 'One card, rank 10 or higher. Attack 9 and poison. Can fire twice a turn.' });
   O({ id: 'k_swallow', name: 'Swallow', maxCards: 3, condition: { type: 'pokerTier', tier: 5 }, flatAmount: 22, note: 'Needs a 3-card flush. Attack 22.' });
   O({ id: 'k_quicksand', name: 'Quicksand', maxCards: 4, condition: { type: 'rankMax', max: 6, exactCount: 4 }, flatAmount: 0, opponentEffect: 'jamItem', note: 'Needs 4 cards, rank 6 or lower. Jams one of your Items for a turn.' });
-  O({ id: 'k_raccoon_escape', name: 'Dumpster Dash', maxCards: 5, condition: { type: 'sumExact', value: 18, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 18. It runs off with your gems. You get no rewards.' });
+  O({ id: 'k_raccoon_escape', name: 'Dumpster Dash', maxCards: 5, condition: { type: 'sumExact', value: 50, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 50. It runs off with your gems. You get no rewards.' });
   O({ id: 'k_pickpocket', name: 'Pickpocket', maxCards: 1, condition: any1, flatAmount: 6, opponentEffect: 'stealGems', stealAmount: 1, drawAmount: 1, drawVisible: true, note: 'Plays its highest card. Attack 6, steals 1 gem, draws 1 card face up.' });
   O({ id: 'k_trash_lid', name: 'Trash Lid', maxCards: 1, condition: { type: 'rankMax', max: 5, exactCount: 1 }, flatAmount: 0, opponentEffect: 'reinforceArmor', reinforceAmount: 12, note: 'One card, rank 5 or lower. Gains 12 armor.' });
   // World 3
@@ -122,12 +122,12 @@
   O({ id: 'k_po', name: 'Purchase Order', maxCards: 1, condition: any1, flatAmount: 0, drawAmount: 2, drawVisible: true, note: 'Plays its highest card and draws 2 cards face up.' });
   O({ id: 'k_dispatch', name: 'Dispatch', maxCards: 1, condition: any1, baseMult: 1, drawAmount: 2, note: 'Plays its single highest card. Attack equal to the card, then draws 2.' });
   O({ id: 'k_code3', name: 'Code 3', maxCards: 4, condition: { type: 'sumExact', value: 27 }, flatAmount: 40, note: 'Cards add to exactly 27. Attack 40.' });
-  O({ id: 'k_meter_escape', name: 'Time Expired', maxCards: 5, condition: { type: 'sumExact', value: 19, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 19. It runs off with your fuel. You get no rewards.' });
+  O({ id: 'k_meter_escape', name: 'Time Expired', maxCards: 5, condition: { type: 'sumExact', value: 50, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 50. It runs off with your fuel. You get no rewards.' });
   O({ id: 'k_feed_me', name: 'Feed Me', maxCards: 1, condition: any1, flatAmount: 4, opponentEffect: 'stealFuel', drawAmount: 1, drawVisible: true, note: 'Plays its highest card. Attack 4, steals 1 fuel, draws 1 card face up.' });
   O({ id: 'k_lane_closed', name: 'Lane Closed', maxCards: 3, condition: { type: 'colorCount', color: 'red', count: 2 }, flatAmount: 14, note: 'Needs 2 red cards. Attack 14.' });
   O({ id: 'k_detour', name: 'Detour', maxCards: 3, condition: { type: 'colorCount', color: 'blk', count: 2 }, flatAmount: 0, opponentEffect: 'reinforceArmor', reinforceAmount: 14, note: 'Needs 2 black cards. Gains 14 armor.' });
-  O({ id: 'k_case_closed', name: 'Case Closed', maxCards: 4, condition: { type: 'sumThreshold', min: 34 }, flatAmount: 38, note: 'Cards add to 34+. Attack 38.' });
-  O({ id: 'k_settlement', name: 'Settlement', maxCards: 1, condition: { type: 'faceCount', count: 1, exactCount: 1 }, flatAmount: 18, note: 'One face card. Attack 18.' });
+  O({ id: 'k_case_closed', name: 'Case Closed', maxCards: 4, condition: { type: 'sumThreshold', min: 34 }, flatAmount: 30, note: 'Cards add to 34+. Attack 30.' });
+  O({ id: 'k_settlement', name: 'Settlement', maxCards: 1, condition: { type: 'faceCount', count: 1, exactCount: 1 }, flatAmount: 13, note: 'One face card. Attack 13.' });
   O({ id: 'k_consult', name: 'Free Consultation', maxCards: 3, condition: { type: 'suitCount', suit: '♥', count: 2 }, flatAmount: 0, opponentEffect: 'takeCard', drawAmount: 1, note: 'Needs 2 hearts. Takes a card from your hand and draws 1.' });
   // World 4
   O({ id: 'k_cast_off', name: 'Cast Off', maxCards: 5, condition: { type: 'colorCount', color: 'blk', count: 5, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 black cards. It runs off with your fuel. You get no rewards.' });
@@ -144,11 +144,11 @@
   // World 5
   O({ id: 'k_slide', name: 'Slide', maxCards: 2, condition: { type: 'sumExact', value: 15 }, flatAmount: 24, note: 'Cards add to exactly 15. Attack 24.' });
   O({ id: 'k_cold_snap', name: 'Cold Snap', maxCards: 4, condition: { type: 'sameColor', count: 3 }, flatAmount: 0, kind: 'ice', freezeThreshold: 20, note: 'Needs 3 cards of one color. Freezes one of your Items (20 to thaw).' });
-  O({ id: 'k_signed_for', name: 'Signed For', maxCards: 5, condition: { type: 'sumExact', value: 17, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 17. It runs off with your coins. You get no rewards.' });
+  O({ id: 'k_signed_for', name: 'Signed For', maxCards: 5, condition: { type: 'sumExact', value: 52, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 52. It runs off with your coins. You get no rewards.' });
   O({ id: 'k_porch_pirate', name: 'Porch Pirate', maxCards: 1, condition: any1, flatAmount: 6, opponentEffect: 'stealCoins', stealAmount: 5, drawAmount: 1, drawVisible: true, note: 'Plays its highest card. Attack 6, steals 5 coins, draws 1 card face up.' });
   O({ id: 'k_reschedule', name: 'Reschedule', maxCards: 1, condition: { type: 'rankMax', max: 4, exactCount: 1 }, flatAmount: 0, healSelf: 6, note: 'One card, rank 4 or lower. Heals itself 6.' });
   O({ id: 'k_wide_turn', name: 'Wide Turn', maxCards: 4, condition: { type: 'rankMin', min: 7, exactCount: 4 }, flatAmount: 34, note: 'Needs 4 cards, rank 7 or higher. Attack 34.' });
-  O({ id: 'k_jackknife', name: 'Jackknife', maxCards: 3, condition: { type: 'sumThreshold', min: 20 }, flatAmount: 0, opponentEffect: 'reinforceArmor', reinforceAmount: 22, note: 'Cards add to 20+. Gains 22 armor.' });
+  O({ id: 'k_jackknife', name: 'Jackknife', maxCards: 3, condition: { type: 'sumThreshold', min: 20 }, flatAmount: 0, opponentEffect: 'reinforceArmor', reinforceAmount: 12, note: 'Cards add to 20+. Gains 12 armor.' });
   O({ id: 'k_wrap', name: 'Wrap', maxCards: 1, condition: { type: 'colorCount', color: 'red', count: 1, exactCount: 1 }, baseMult: 1, countColor: { color: 'red', limit: 5 }, note: 'Plays 1 red card. Attack equal to the card. After 5 red cards played in total, it leaves and you get no rewards.' });
   O({ id: 'k_bust_through', name: 'Bust Through', maxCards: 3, condition: { type: 'sumThreshold', min: 28 }, flatAmount: 40, note: 'Cards add to 28+. Attack 40.' });
   O({ id: 'k_compress', name: 'Compress', maxCards: 4, condition: { type: 'any' }, flatAmount: 40, unlockThreshold: 60, relock: true, note: 'Locked until it is fed cards adding to 60. Then Attack 40, and it locks again.' });
@@ -165,7 +165,7 @@
   O({ id: 'k_close_up', name: 'Close-up', maxCards: 1, condition: { type: 'faceCount', count: 1, exactCount: 1 }, flatAmount: 22, note: 'One face card. Attack 22.' });
   O({ id: 'k_commercial', name: 'Cut to Commercial', maxCards: 2, condition: { type: 'sumThreshold', min: 16 }, flatAmount: 0, healSelf: 15, note: 'Cards add to 16+. Heals itself 15.' });
   // World 7
-  O({ id: 'k_fetch', name: 'Fetch', maxCards: 5, condition: { type: 'sumExact', value: 17, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 17. It runs off with your gems. You get no rewards.' });
+  O({ id: 'k_fetch', name: 'Fetch', maxCards: 5, condition: { type: 'sumExact', value: 52, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 52. It runs off with your gems. You get no rewards.' });
   O({ id: 'k_sniff_out', name: 'Sniff Out', maxCards: 1, condition: any1, flatAmount: 8, opponentEffect: 'stealGems', stealAmount: 1, drawAmount: 1, drawVisible: true, note: 'Plays its highest card. Attack 8, steals 1 gem, draws 1 card face up.' });
   O({ id: 'k_fine', name: 'Fine', maxCards: 4, condition: { type: 'sumExact', value: 32 }, flatAmount: 48, note: 'Cards add to exactly 32. Attack 48.' });
   O({ id: 'k_seal', name: 'Seal the Container', maxCards: 4, condition: { type: 'sumThreshold', min: 32 }, flatAmount: 0, kind: 'ice', freezeThreshold: 28, note: 'Cards add to 32+. Freezes one of your Items (28 to thaw).' });
@@ -175,20 +175,20 @@
   O({ id: 'k_wind_gust', name: 'Wind Gust', maxCards: 2, condition: { type: 'rankMin', min: 8, exactCount: 2 }, flatAmount: 0, opponentEffect: 'jamItem', note: 'Needs 2 cards, rank 8 or higher. Jams one of your Items for a turn.' });
   O({ id: 'k_rusted_cable', name: 'Rusted Cable', maxCards: 1, usesPerTurn: 2, condition: { type: 'rankMin', min: 10, exactCount: 1 }, flatAmount: 16, kind: 'poison', note: 'One card, rank 10 or higher. Attack 16 and poison. Can fire twice a turn.' });
   // World 8
-  O({ id: 'k_out_of_stock', name: 'Out of Stock', maxCards: 5, condition: { type: 'sumExact', value: 16, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 16. It runs off with your coins. You get no rewards.' });
+  O({ id: 'k_out_of_stock', name: 'Out of Stock', maxCards: 5, condition: { type: 'sumExact', value: 54, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 54. It runs off with your coins. You get no rewards.' });
   O({ id: 'k_backorder', name: 'Backorder', maxCards: 1, condition: any1, flatAmount: 8, opponentEffect: 'stealCoins', stealAmount: 8, drawAmount: 1, drawVisible: true, note: 'Plays its highest card. Attack 8, steals 8 coins, draws 1 card face up.' });
   O({ id: 'k_restocking', name: 'Restocking Fee', maxCards: 2, condition: { type: 'sumThreshold', min: 14 }, flatAmount: 20, note: 'Cards add to 14+. Attack 20.' });
   O({ id: 'k_tally', name: 'Tally', maxCards: 1, condition: any1, baseMult: 1, drawAmount: 2, note: 'Plays its single highest card. Attack equal to the card, then draws 2.' });
   O({ id: 'k_balance_books', name: 'Balance the Books', maxCards: 5, condition: { type: 'sumExact', value: 31 }, flatAmount: 50, note: 'Cards add to exactly 31. Attack 50.' });
   O({ id: 'k_violation', name: 'Violation', maxCards: 3, condition: { type: 'faceCount', count: 3 }, flatAmount: 40, note: 'Needs 3 face cards. Attack 40.' });
   O({ id: 'k_stop_work', name: 'Stop Work Order', maxCards: 4, condition: { type: 'rankMax', max: 6, exactCount: 4 }, flatAmount: 0, opponentEffect: 'jamItem', note: 'Needs 4 cards, rank 6 or lower. Jams one of your Items for a turn.' });
-  O({ id: 'k_haul_away', name: 'Haul Away', maxCards: 5, condition: { type: 'sumExact', value: 16, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 16. It runs off with your coins. You get no rewards.' });
+  O({ id: 'k_haul_away', name: 'Haul Away', maxCards: 5, condition: { type: 'sumExact', value: 54, exactCount: 5 }, flatAmount: 0, opponentEffect: 'fleeWithLoot', note: 'Exactly 5 cards that add to 54. It runs off with your coins. You get no rewards.' });
   O({ id: 'k_hook', name: 'Hook', maxCards: 2, condition: { type: 'mixedColor', exactCount: 2 }, flatAmount: 20, opponentEffect: 'stealCoins', stealAmount: 6, note: '1 red and 1 black card. Attack 20 and steals 6 coins.' });
   O({ id: 'k_chain', name: 'Reinforced Chain', maxCards: 3, condition: { type: 'sumThreshold', min: 24 }, flatAmount: 0, opponentEffect: 'reinforceArmor', reinforceAmount: 24, note: 'Cards add to 24+. Gains 24 armor.' });
-  O({ id: 'k_overhaul', name: 'Overhaul', maxCards: 5, condition: { type: 'sumExact', value: 38 }, flatAmount: 60, note: 'Cards add to exactly 38. Attack 60.' });
+  O({ id: 'k_overhaul', name: 'Overhaul', maxCards: 5, condition: { type: 'sumExact', value: 38 }, flatAmount: 42, note: 'Cards add to exactly 38. Attack 42.' });
   O({ id: 'k_jinx', name: 'Jinx', maxCards: 4, condition: { type: 'sumThreshold', min: 30 }, flatAmount: 0, kind: 'hex', note: 'Cards add to 30+. Hexes one of your Items.' });
-  O({ id: 'k_torque', name: 'Torque Wrench', maxCards: 1, condition: { type: 'faceCount', count: 1, exactCount: 1 }, flatAmount: 22, note: 'One face card. Attack 22.' });
-  O({ id: 'k_quick_fix', name: 'Quick Fix', maxCards: 3, condition: { type: 'suitCount', suit: '♥', count: 2 }, flatAmount: 0, healSelf: 18, note: 'Needs 2 hearts. Heals itself 18.' });
+  O({ id: 'k_torque', name: 'Torque Wrench', maxCards: 1, condition: { type: 'faceCount', count: 1, exactCount: 1 }, flatAmount: 15, note: 'One face card. Attack 15.' });
+  O({ id: 'k_quick_fix', name: 'Quick Fix', maxCards: 3, condition: { type: 'suitCount', suit: '♥', count: 2 }, flatAmount: 0, healSelf: 12, note: 'Needs 2 hearts. Heals itself 12.' });
 
   // opponent id -> kit (items left to right, swings per turn)
   const KITS = {

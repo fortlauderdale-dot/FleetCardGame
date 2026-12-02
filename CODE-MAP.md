@@ -21,12 +21,14 @@ Each file starts with a dark boxed title. Search for `██` to jump between se
 | 10-difficulty-settings | Difficulty dials (the numbers to tweak) |
 | 11-difficulty-table | Threat table data (very large, rarely edited by hand) |
 | 11b-shared-items | Opponent Items that are the same card with a different name (shared card plus names) |
+| 11c-kits-and-starters | Starter Items per vehicle, signature cards, opponent kits (fixed-number attack sets) |
 | 12-difficulty-engine | Code that tunes opponents from the table, difficulty screen |
 | 13-map-and-run | Picking stop types for a world, run state, travel, stop handling |
 | 14 to 18 | Fleet Plinko, Blackjack, Poker, Auction, Matching Game |
 | 19-garage-and-run-end | Tuning Garage, Supply Cache, ending or forfeiting a run |
 | 20-battle-logic | Starting a fight, drawing cards, curses, burns, freezes, targeting |
 | 21-battle-actions | Selecting cards, firing Items, opponent turns, winning |
+| 21b-new-item-effects | Utility Items (Haggle, Rearview, Swap Meet, Replay, Roll Cage, Spare Tire), Dealer's Choice, opponent steal and flee |
 | 22-screens-map | Top bar, map, Stop Details popup |
 | 23-screens-battle | Run Upgrades, battle screen, shops, results, vehicle picker |
 | 24-screens-garage-shops | Overdrive Bay and Chop Shop screens |

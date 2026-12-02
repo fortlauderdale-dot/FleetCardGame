@@ -170,7 +170,9 @@ function renderStandardItemCard(item, opts = {}) {
   const staticKindLine =
     footerHTML == null && item.unlockThreshold == null
       ? `<div class="note" style="margin:0">${
-          item.opponentEffect === 'earlyEscape'
+          item.kitItem
+            ? kitLine(item, kindTag, opponentFlatShown(item, scaleOpp))
+            : item.opponentEffect === 'earlyEscape'
             ? `<span class="hoverTip" data-title="Battle ends. The opponent keeps everything it took in battle.">Drive off</span>`
             : item.opponentEffect === 'stealFuel' && !item.flatAmount && !(item.baseMult > 0)
               ? `<span class="hoverTip" data-title="Deals no damage. Steals 1 Fuel from your tank.">Steal 1 Fuel</span>`

@@ -66,8 +66,41 @@ function checkCondition(cond, cards) {
   } else if (cond.type === 'sumExact') {
     const sum = cards.reduce((a, c) => a + cardValue(c.rank) + (c.bonus || 0), 0);
     result = { met: cards.length > 0 && Math.round(sum) === cond.value, label: `${SIGMA_TIP}${sum}`, sum };
+  } else if (cond.type === 'sameSuit') {
+    const bySuit = {};
+    cards.forEach((c) => (bySuit[c.suit] = (bySuit[c.suit] || 0) + 1));
+    const n = Math.max(0, ...Object.values(bySuit));
+    result = { met: n >= cond.count, label: `${n} of one suit`, count: n };
+  } else if (cond.type === 'sameColor') {
+    const reds = cards.filter((c) => c.color === 'red').length;
+    const n = Math.max(reds, cards.length - reds);
+    result = { met: n >= cond.count, label: `${n} of one color`, count: n };
+  } else if (cond.type === 'rankMax') {
+    // Every card must be this rank or lower (Ace counts high, so it never fits).
+    const ok = cards.length > 0 && cards.every((c) => c.rank <= cond.max);
+    result = { met: ok, label: `Rank ${cond.max} or lower` };
+  } else if (cond.type === 'rankMin') {
+    const ok = cards.length > 0 && cards.every((c) => c.rank >= cond.min);
+    result = { met: ok, label: `Rank ${rankLabel(cond.min)} or higher` };
+  } else if (cond.type === 'faceCount') {
+    const n = cards.filter((c) => c.rank >= 11 && c.rank <= 13).length;
+    result = { met: n >= cond.count, label: `${n} face card${n === 1 ? '' : 's'}`, count: n };
+  } else if (cond.type === 'mixedColor') {
+    const reds = cards.filter((c) => c.color === 'red').length;
+    result = { met: reds > 0 && cards.length - reds > 0, label: 'Red and Black' };
+  } else if (cond.type === 'highLow') {
+    const hi = cards.some((c) => c.rank >= (cond.high ?? 10));
+    const lo = cards.some((c) => c.rank <= (cond.low ?? 5));
+    result = { met: cards.length === 2 && hi && lo && cards[0] !== cards[1], label: 'One high, one low' };
   } else result = { met: false, label: '' };
 
+  if (cond && cond.oppHpMax != null && typeof BATTLE !== 'undefined' && BATTLE && BATTLE.opponent) {
+    const opp = BATTLE.opponent;
+    if (!(opp.hpNow <= opp.hp * cond.oppHpMax)) {
+      result.met = false;
+      result.label = `Opponent above ${Math.round(cond.oppHpMax * 100)}% health`;
+    }
+  }
   if (cond && cond.exactCount != null) result.met = result.met && cards.length === cond.exactCount;
   return result;
 }
@@ -193,6 +226,14 @@ function itemRequirementText(item) {
     const aRank = `${/^(8|Ace)/.test(rk) ? 'An' : 'A'} ${rk}`;
     specific = cond.requireAll ? `All ${rk}s` : max > 1 && !flatOnly ? `${aRank} in up to ${max} cards` : aRank;
   }
+  else if (cond?.type === 'sameSuit') specific = `${countRangeText(cond.count, max)} cards of the same suit`;
+  else if (cond?.type === 'sameColor') specific = `${countRangeText(cond.count, max)} cards of one color`;
+  else if (cond?.type === 'rankMax') specific = `Rank ${cond.max} or lower`;
+  else if (cond?.type === 'rankMin') specific = `Rank ${rankLabel(cond.min)}+`;
+  else if (cond?.type === 'faceCount')
+    specific = `${countRangeText(cond.count, max)} ${kw('Face')} card${cond.count > 1 || max > 1 ? 's' : ''}`;
+  else if (cond?.type === 'mixedColor') specific = '1 Red and 1 Black';
+  else if (cond?.type === 'highLow') specific = `One ${cond.high ?? 10}+ and one ${cond.low ?? 5} or lower`;
   else if (cond?.type === 'straightLen') specific = `${cond.len}-card ${kw('Straight')}`;
   else if (cond?.type === 'sumThreshold') specific = `${SIGMA_TIP}${cond.min}+${flatOnly ? '' : sumCardsNote(max)}`;
   else if (cond?.type === 'sumExact') specific = `${SIGMA_TIP} = ${cond.value}${flatOnly ? '' : sumCardsNote(max)}`;
@@ -210,6 +251,8 @@ function itemRequirementText(item) {
   )
     specific = `${specific} (${cond.exactCount === 1 ? '1 card' : `${cond.exactCount} cards`})`;
   const base = max === 1 || flatOnly ? 'Any card' : `Up to ${max} cards`;
+  if (cond?.oppHpMax != null)
+    return `${specific || base}<br>Only if opponent is at ${Math.round(cond.oppHpMax * 100)}% health or less`;
   return specific || base;
 }
 // The flat number an opponent's Item really hits for, after world and difficulty scaling.

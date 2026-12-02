@@ -208,7 +208,7 @@ function battleScreen() {
         const hypCond = hypCards.length ? checkCondition(item.condition, hypCards) : { met: false };
         if (hypCond.met) {
           const hypCalc = computeItemAmount(item, hypCards, level, hypCond);
-          const hypKind = effectiveKind(item, index);
+          const hypKind = choiceKindFor(item, slotKey) || effectiveKind(item, index);
           const hypWord =
             hypKind === 'defense'
               ? 'armor'
@@ -226,7 +226,7 @@ function battleScreen() {
               `into this Item.">${hypCalc.amount} ${hypWord}</div>`;
         }
       }
-      const eKind = effectiveKind(item, index);
+      const eKind = choiceKindFor(item, slotKey) || effectiveKind(item, index);
       const effectWord =
         eKind === 'defense'
           ? 'armor'
@@ -278,7 +278,7 @@ function battleScreen() {
           : '';
 
       const usesBadgeText = isChargingUnlockItem ? '∞' : cap === Infinity ? '∞' : `${Math.max(0, usesLeft)}`;
-      const cooldownLeft = item.cooldown != null ? BATTLE.itemCooldowns?.[slotKey] || 0 : 0;
+      const cooldownLeft = BATTLE.itemCooldowns?.[slotKey] || 0;
       const isDepletedThisTurn = !isChargingUnlockItem && cap !== Infinity && usesLeft <= 0;
       return (
         `<div class="itemCard ` +
@@ -406,7 +406,7 @@ function battleScreen() {
         if (cards.length && ready) {
           const kindText = hasKindAmount
             ? `${previewCalc.breakdown} ${kindTag || '<b>Damage</b>'}`
-            : kindTag || '<b>Ready</b>';
+            : item.effectText || kindTag || '<b>Ready</b>';
           return (
             `<div class="note" style="margin:4px 0 ` +
             `0">${kindText}</div>${
@@ -415,7 +415,7 @@ function battleScreen() {
           );
         }
         if (cards.length && !ready) return `<div class="note" style="margin:4px 0 0">Requirement not met</div>`;
-        const staticKindText = formatKindAmount(item, kindTag);
+        const staticKindText = item.effectText || formatKindAmount(item, kindTag);
         return (
           `<div class="note" style="margin:4px 0 ` +
           `0">${staticKindText}</div>${
@@ -425,6 +425,12 @@ function battleScreen() {
       })()}
       <div>
         <div class="itemChipRow">
+          ${
+            item.modeChoice
+              ? `<span class="attackChip" data-choice="${slotKey}" style="font-size:10px;padding:3px 6px;margin-right:4px">` +
+                `${BATTLE.choiceMode && BATTLE.choiceMode[slotKey] === 'block' ? 'Mode: Block' : 'Mode: Attack'}</span>`
+              : ''
+          }
           ${
             ready && (usesLeft > 0 || isChargingUnlockItem || frozenState) && cooldownLeft <= 0
               ? `<span class="attackChip ${eKind === 'defense' ? 'defendChip' : eKind === 'burn' ? 'burnChip' : ''}" ` +
@@ -956,8 +962,8 @@ function nodeResultScreen(won, rewards) {
     <div class="wo" style="max-width:420px;margin:40px auto">
       <div class="wo-stripe"></div>
       <div class="wo-body" style="text-align:center">
-        ${won && rewards.exactKillBonus ? '' : `<div class="wo-eyebrow">${won ? 'Battle Won' : 'Battle Lost'}</div>`}
-        <h1>${won ? (rewards.exactKillBonus ? 'Perfect <em>Win!</em>' : 'Nice <em>Work</em>') : 'Fleet <em>Beaten</em>'}</h1>
+        ${won && rewards.exactKillBonus ? '' : `<div class="wo-eyebrow">${won ? (rewards.fled ? 'It Got Away' : 'Battle Won') : 'Battle Lost'}</div>`}
+        <h1>${won ? (rewards.exactKillBonus ? 'Perfect <em>Win!</em>' : rewards.fled ? 'It <em>Escaped</em>' : 'Nice <em>Work</em>') : 'Fleet <em>Beaten</em>'}</h1>
         ${rewardsHTML}
         ${
           won

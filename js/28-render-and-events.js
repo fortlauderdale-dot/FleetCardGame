@@ -198,6 +198,12 @@ function render(html) {
         useAbility(el.dataset.ability);
       })
   );
+  app.querySelectorAll('[data-choice]').forEach((el) => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      toggleChoiceMode(el.dataset.choice);
+    };
+  });
   app.querySelectorAll('[data-attack]').forEach((el) => {
     el.onclick = (e) => {
       e.stopPropagation();

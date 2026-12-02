@@ -91,7 +91,7 @@ function diffAddItems(scaled, base) {
 // Difficulty: tune one scaled opponent (regular, elite or boss). Opponents inside their threat band are left alone.
 // Only outliers move, and only part of the way.
 function diffTuneOpponent(scaled, base, row, kind) {
-  if (DIFF.extraItems) diffAddItems(scaled, base);
+  if (DIFF.extraItems && !base.kit) diffAddItems(scaled, base);
   // Opponent health: a flat bonus per kind (every world), a ramp that builds across the rows, and a bonus per world
   // after the first.
   {
@@ -113,7 +113,7 @@ function diffTuneOpponent(scaled, base, row, kind) {
   scaled.diffDmgScale = base.fixedNumbers ? 1 : +s.toFixed(3);
   if (DIFF.curseBoost && rec.cm > 1) scaled.diffCurseMult = rec.cm;
   if (st >= 0.5) {
-    if (rec.d !== base.drawRate) scaled.drawRate = rec.d;
+    if (rec.d !== base.drawRate && !base.kit) scaled.drawRate = rec.d;
     // Draw on hit starts after the Fleet Compound in World 1 (row 10), never before it.
     if (DIFF.drawOnHit && rec.dh && !scaled.special && (RUN.world >= 2 || row > 10))
       scaled.special = { type: 'drawOnHit', amount: 1 };
@@ -186,6 +186,7 @@ function diffOppItemDraw(item) {
   const n = item && item.drawAmount ? item.drawAmount : 0;
   if (!n) return;
   const drawn = drawOpponentPoolCards(n);
+  if (item.drawVisible) drawn.forEach((c) => (c.revealed = true));
   battleLog(`${BATTLE.opponent.name} draws ${drawn.length} card${drawn.length === 1 ? '' : 's'} for its next attack.`);
 }
 // Difficulty: Lightning uses one shared roll. Whenever either side fires a Lightning attack, the roll is used and

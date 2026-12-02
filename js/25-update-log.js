@@ -567,10 +567,21 @@ const UPDATE_LOG = [
       'Item cards: requirements no longer say "Exactly", so "Exactly 4 cards" is now "4 cards", and suit bonuses read "If 4 Heart cards".',
       'Item cards: total-based bonuses drop the word "If", so Diamond Convoy reads "Σ ≥ 30" over "Bonus +25%".',
     ],
+    'Item cards': [
+      ('Every vehicle now starts with a new pair of Items. Several start with a signature card that is not sold in shops: ' +
+        'Dealer\'s Choice, Rearview Mirror, Swap Meet, Last Call, Instant Replay, Roadblock, Wrong Way, Hand Brake, Haggle, ' +
+        'Roll Cage and Spare Tire.'),
+      'New Item rules: low or high cards only, mixed colors, high and low together, exact totals, and bonuses against weakened opponents.',
+      'Dump Truck: cards held in your hand gain +1 each turn, up to +3.',
+    ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +
         'does not keep coming back. In testing, World 1 now has no repeats before the Fleet Compound, and no ' +
         'opponent more than twice. Smaller opponent lists can still repeat now and then.'),
+      ('New opponent kits: 38 opponents now have their own set of attacks with fixed numbers, read left to right. ' +
+        'The far-left card is forced to play and an exact-number card to its right can end the fight. Thieves steal ' +
+        'coins, gems, fuel or a card and run away with it if they reach their number (you get no rewards, and you ' +
+        'get the loot back if you win first).'),
     ],
     Misc: [
       'New: Daily Run button on the Home Screen. Everyone gets the same map, shops and chests for the day, and the first hand of each fight is the same too. Replay it as often as you like to get further. Your best stop and tries for the day show under the button.',

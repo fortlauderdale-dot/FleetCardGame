@@ -1,7 +1,7 @@
 // Fleet Duel offline support. Saves the game page and every picture on the first visit,
 // so the game keeps working with no internet (a flight, for example).
 // Bump CACHE_VERSION whenever pictures or game files change so phones download the new ones.
-const CACHE_VERSION = 'fleet-duel-v71';
+const CACHE_VERSION = 'fleet-duel-v72';
 const GAME_FILES = [
   'manifest.webmanifest',
   'apple-touch-icon-v2.png',
@@ -28,6 +28,7 @@ const GAME_FILES = [
   'js/10-difficulty-settings.js',
   'js/11-difficulty-table.js',
   'js/11b-shared-items.js',
+  'js/11c-kits-and-starters.js',
   'js/12-difficulty-engine.js',
   'js/13-map-and-run.js',
   'js/14-game-plinko.js',
@@ -38,6 +39,7 @@ const GAME_FILES = [
   'js/19-garage-and-run-end.js',
   'js/20-battle-logic.js',
   'js/21-battle-actions.js',
+  'js/21b-new-item-effects.js',
   'js/22-screens-map.js',
   'js/23-screens-battle.js',
   'js/24-screens-garage-shops.js',

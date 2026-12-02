@@ -250,6 +250,11 @@ function executePlayerAttack(itemId, index) {
     render(battleScreen());
     return;
   }
+  if (item.holdBlock || item.spareTire) {
+    battleLog(`${item.name} works on its own at the end of your turn. Keep the right cards in your hand.`);
+    render(battleScreen());
+    return;
+  }
 
   const frozenState = BATTLE.itemFrozen && BATTLE.itemFrozen[slotKey];
   if (frozenState) {
@@ -298,7 +303,7 @@ function executePlayerAttack(itemId, index) {
       render(battleScreen());
       return;
     }
-    if (item.cooldown != null && (BATTLE.itemCooldowns?.[slotKey] || 0) > 0) {
+    if ((BATTLE.itemCooldowns?.[slotKey] || 0) > 0) {
       battleLog(
         `${item.name} is on cooldown for ${BATTLE.itemCooldowns[slotKey]} more ` +
           `turn${BATTLE.itemCooldowns[slotKey] > 1 ? 's' : ''}.`
@@ -334,7 +339,7 @@ function executePlayerAttack(itemId, index) {
     // player picks one of the opponent's Items on the battle screen, then presses the same button again to confirm.
     let chosenTargetKey = null;
     {
-      const preKind = effectiveKind(item, index);
+      const preKind = choiceKindFor(item, slotKey) || effectiveKind(item, index);
       if (['ice', 'burn', 'curse', 'hex'].includes(preKind)) {
         const elig = targetEligibleKeys(preKind);
         if (elig.length) {
@@ -385,8 +390,11 @@ function executePlayerAttack(itemId, index) {
       BATTLE.charge = 0;
       battleLog(`${(VEHICLE_SPECIALS[RUN.hero.heroId] || {}).name || 'Your charge'} pays off.`);
     }
-    const eKind = effectiveKind(item, index);
+    const eKind = choiceKindFor(item, slotKey) || effectiveKind(item, index);
     const cardsStr = cards.map((c) => `${rankLabel(c.rank)}${c.suit}`).join(' ');
+    if (item.utility && runUtilityItem(item, itemId, index, slotKey, cards, idxs, cardsStr)) {
+      return;
+    }
     if (item.unlockThreshold != null) {
       BATTLE.itemUnlockProgress = BATTLE.itemUnlockProgress || {};
       BATTLE.itemUnlocked = BATTLE.itemUnlocked || {};
@@ -452,6 +460,7 @@ function executePlayerAttack(itemId, index) {
         BATTLE.opponent.poisonStacks = BATTLE.opponent.poisonStacks || [];
         BATTLE.opponent.poisonStacks.push(amount);
         battleLog(`${item.name} [${cardsStr}] - ${condResult.label} Applied ${amount} poison (${breakdown}).`);
+        BATTLE.lastAttack = { name: item.name, amount, kind: 'poison' };
         playSfx('poison');
       } else if (eKind === 'burn') {
         BATTLE.pendingTarget = { type: 'burn', amount, itemName: item.name };
@@ -512,6 +521,7 @@ function executePlayerAttack(itemId, index) {
               `armor${BATTLE.opponent.armor > 0 ? `, ${BATTLE.opponent.armor} ` + `left` : ''})`
             : '';
         battleLog(`${item.name} [${cardsStr}] - ${condResult.label} ${amount} damage${armorNote} (${breakdown}).`);
+        BATTLE.lastAttack = { name: item.name, amount, kind: 'damage' };
         if (armorAbsorbed > 0) playSfx('shield');
         playSfx('hit');
         flashScreen('hit-opponent');
@@ -608,6 +618,7 @@ function executePlayerAttack(itemId, index) {
     }
     if (selfBurn > 0) {
       RUN.health = Math.max(0, RUN.health - selfBurn);
+      trySpareTire();
       BATTLE.lastHit = { amount: selfBurn, source: `your burning ${item.name}` };
       battleLog(
         `${item.name} was burning. The attack still lands, but the burn hits you ` +
@@ -738,6 +749,19 @@ function resolveOpponentAttackEffect(attack, oppDmg) {
       ? ` Stole ${t.took} ${t.unit}.`
       : ` Tried to steal ${t.unit === 'coins' ? 'coins' : 'fuel'}, ` + `but you had none.`;
   }
+  if (attack.healSelf) {
+    const before = BATTLE.opponent.hpNow;
+    BATTLE.opponent.hpNow = Math.min(BATTLE.opponent.hp, before + attack.healSelf);
+    return ` Recovered ${BATTLE.opponent.hpNow - before} HP.`;
+  }
+  if (attack.effect === 'stealCoins') return oppSteal('coins', attack.stealAmount || 4);
+  if (attack.effect === 'stealGems') return oppSteal('gems', attack.stealAmount || 1);
+  if (attack.effect === 'takeCard') return oppTakeCard();
+  if (attack.effect === 'jamItem') return oppLockPlayerItem();
+  if (attack.effect === 'doubleNext') {
+    BATTLE.oppDoubleNext = true;
+    return ' Its next attack will do double.';
+  }
   if (attack.effect === 'draw') {
     const drawn = drawOpponentPoolCards(1);
     if (drawn.length) {
@@ -809,6 +833,7 @@ function endTurn() {
   const hexSteal = BATTLE.pendingHexSteal || [];
   for (const i of sorted) {
     const removedCard = BATTLE.hand[i];
+    clearHoldBonus(removedCard);
     if (hexSteal.includes(removedCard)) {
       removedCard.revealed = false;
       BATTLE.oppPool.push(removedCard);
@@ -838,6 +863,7 @@ function endTurn() {
     });
   }
   selectedIdx = [];
+  runEndOfTurnHolds();
   if (BATTLE.opponent.hpNow <= 0) {
     winBattle();
     return;
@@ -960,6 +986,7 @@ function endTurn() {
           if (!item || item.followUp) continue;
           const slotKeyForBurn = `${itemId}_${slotPos}`;
           if (BATTLE.opponentItemFrozen && BATTLE.opponentItemFrozen[slotKeyForBurn]) continue;
+          if (BATTLE.oppItemStun && BATTLE.oppItemStun[slotKeyForBurn] > 0) continue;
           const cap = item.usesPerTurn ?? 1;
           if ((oppItemUsesThisTurn[itemId] || 0) >= cap) continue;
           if (BATTLE.opponentItemBurns && BATTLE.opponentItemBurns[slotKeyForBurn]) {
@@ -998,6 +1025,15 @@ function endTurn() {
                   ? `it takes ${escapeRes.took} ` + `coins`
                   : `the fuel tank drops by 3 ` + `(${RUN.fuel}/${RUN.maxFuel})`
               }.`
+          );
+          winBattle();
+          return;
+        }
+        if (item.opponentEffect === 'fleeWithLoot') {
+          BATTLE.fled = true;
+          battleLog(
+            `${BATTLE.opponent.name} used ${item.name}${cond.label ? ` with ${cond.label}` : ''} and runs off with ` +
+              `everything it took. You get no rewards from this fight.`
           );
           winBattle();
           return;
@@ -1043,6 +1079,12 @@ function endTurn() {
         if (item.kind === 'lightning') diffRerollLightning(BATTLE.opponent.name);
         const { amount: baseAmount } = computeItemAmount(item, best.cards, 0, cond, true, oppLightningRoll);
         let oppDmg = Math.round(baseAmount);
+        let doubledNote = '';
+        if (BATTLE.oppDoubleNext && oppDmg > 0 && item.opponentEffect !== 'doubleNext') {
+          oppDmg *= 2;
+          BATTLE.oppDoubleNext = false;
+          doubledNote = ' (doubled)';
+        }
         const swingCap = diffSwingCap();
         oppDmg = Math.min(oppDmg, swingCap);
         oppDmg = applyDodgeIfActive(oppDmg);
@@ -1063,6 +1105,11 @@ function endTurn() {
         }
         const usedText = best.cards.map((c) => `${rankLabel(c.rank)}${c.suit}`).join(' ');
         attackDef = {
+          stealAmount: item.stealAmount,
+          itemName: item.name,
+          healSelf: item.healSelf,
+          freezeThreshold: item.freezeThreshold,
+          curseAmount: item.curseAmount,
           effect:
             item.kind === 'curse' ||
             item.kind === 'poison' ||
@@ -1099,7 +1146,7 @@ function endTurn() {
                   ? ` and you have ${BATTLE.playerArmor} armor ` + `remaining`
                   : ', and your armor is ' + 'gone'
               }`
-            : `${oppDmg} damage`;
+            : `${oppDmg} damage${doubledNote}`;
         let hexLog = '';
         if (hexStolenCards.length) {
           hexStolenCards.forEach((c) => {
@@ -1118,6 +1165,17 @@ function endTurn() {
         BATTLE.recentDiscard.push(...best.cards.filter((c) => !cardIncludes(hexStolenCards, c)));
         BATTLE.oppPool = BATTLE.oppPool.filter((c) => !cardIncludes(best.cards, c));
         diffOppItemDraw(item);
+        if (item.relock && BATTLE.opponentItemUnlocked) {
+          delete BATTLE.opponentItemUnlocked[item.id];
+          if (BATTLE.opponentItemUnlockProgress) BATTLE.opponentItemUnlockProgress[item.id] = 0;
+          battleLog(`${BATTLE.opponent.name}'s ${item.name} locks up again and has to recharge.`);
+        }
+        if (oppRunningCountCheck(item, best.cards)) {
+          BATTLE.fled = true;
+          battleLog(`${BATTLE.opponent.name} has thrown ${item.countColor.limit} ${item.countColor.color === 'red' ? 'red' : 'black'} cards and bolts. You get no rewards from this fight.`);
+          winBattle();
+          return;
+        }
         if (burnBackfire > 0 && RUN.health > 0) {
           const before = BATTLE.opponent.hpNow;
           BATTLE.opponent.hpNow = Math.max(0, before - burnBackfire);
@@ -1277,6 +1335,13 @@ function endTurn() {
   }
 
   diffTickPlayerDots();
+  if (BATTLE.oppItemStun) {
+    Object.keys(BATTLE.oppItemStun).forEach((k) => {
+      BATTLE.oppItemStun[k]--;
+      if (BATTLE.oppItemStun[k] <= 0) delete BATTLE.oppItemStun[k];
+    });
+  }
+  if (RUN.health <= 0) trySpareTire();
   if (RUN.health <= 0) {
     if (offerRevive(finishEndTurn)) return;
     IN_BATTLE = false;
@@ -1350,6 +1415,22 @@ function winBattle(outlast) {
   diffLogFight(true);
   IN_BATTLE = false;
   clearBattleSave();
+  if (BATTLE.fled && !BATTLE.castleStage) {
+    saveMeta();
+    playSfx('lose');
+    render(
+      nodeResultScreen(true, {
+        chipReward: 0,
+        gemReward: 0,
+        fuelReward: 0,
+        perfectFuel: 0,
+        pointsReward: 0,
+        exactKillBonus: false,
+        fled: true,
+      })
+    );
+    return;
+  }
   if (BATTLE.castleStage) {
     const stage = BATTLE.castleStage;
     const reward =
@@ -1410,9 +1491,11 @@ function winBattle(outlast) {
   // Career Points are otherwise a flat end-of-run bonus now, but a Perfect Kill is a
   // skill-gated moment worth a small nod on its own, same as the fuel it grants.
   const pointsReward = exactKillBonus ? PERFECT_KILL_CP : 0;
+  const lootBack = returnStolenLoot();
   RUN.chips += chipReward;
   RUN.gems = Math.min(RUN.maxGems, RUN.gems + gemReward);
   addFuel(fuelReward);
+  if (lootBack) battleLog(lootBack.trim());
   if (pointsReward) {
     earnPoints(pointsReward);
     RUN.careerPointsFromPerfectKills = (RUN.careerPointsFromPerfectKills || 0) + pointsReward;

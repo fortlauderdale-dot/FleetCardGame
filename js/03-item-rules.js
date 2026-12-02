@@ -240,7 +240,7 @@ let LIGHTNING_MIN_ROLL = 0.25;
 const LIGHTNING_MAX_ROLL = 1.0;
 let LIGHTNING_AVG_MULT = (LIGHTNING_MIN_ROLL + LIGHTNING_MAX_ROLL) / 2;
 function rollLightningMultiplier() {
-  return LIGHTNING_MIN_ROLL + Math.random() * (LIGHTNING_MAX_ROLL - LIGHTNING_MIN_ROLL);
+  return LIGHTNING_MIN_ROLL + rnd() * (LIGHTNING_MAX_ROLL - LIGHTNING_MIN_ROLL);
 }
 function computeItemAmount(item, cards, level, condResult, isOpponent, lightningRoll) {
   const base = computeItemAmountBase(item, cards, level, condResult, isOpponent);

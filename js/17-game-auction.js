@@ -60,7 +60,7 @@ function auctionLotPool() {
 }
 // Opening bids start low (about a fifth of the lot's value) so there is room to actually win a deal.
 function startingBidFor(lot) {
-  return Math.max(5, Math.round((lot.value * 0.2 + Math.random() * 8) / 5) * 5);
+  return Math.max(5, Math.round((lot.value * 0.2 + rnd() * 8) / 5) * 5);
 }
 function applyAuctionHaul(haul) {
   if (!RUN) return;
@@ -114,7 +114,7 @@ function openFleetAuction(options) {
   // depletes when it wins a lot.
   const bidderChips = {};
   for (const b of FLEET_AUCTION_CONFIG.bidders)
-    bidderChips[b.id] = Math.round(b.chipsRange[0] + Math.random() * (b.chipsRange[1] - b.chipsRange[0]));
+    bidderChips[b.id] = Math.round(b.chipsRange[0] + rnd() * (b.chipsRange[1] - b.chipsRange[0]));
 
   const state = {
     lots: auctionLotPool().map((reward) => {
@@ -123,13 +123,13 @@ function openFleetAuction(options) {
       // whether it is interested at all. Always at or under the lot's value.
       const caps = {};
       for (const b of FLEET_AUCTION_CONFIG.bidders) {
-        const roll = (r) => Math.min(reward.value, Math.round(reward.value * (r[0] + Math.random() * (r[1] - r[0]))));
+        const roll = (r) => Math.min(reward.value, Math.round(reward.value * (r[0] + rnd() * (r[1] - r[0]))));
         caps[b.id] = {
           blind: roll(b.blindRange),
           revealed: roll(b.revealedRange),
-          interested: Math.random() >= b.skipChance,
+          interested: rnd() >= b.skipChance,
           // Whether this bot will pay to inspect this lot, and whether it already has.
-          inspects: Math.random() < FLEET_AUCTION_CONFIG.botInspectChance,
+          inspects: rnd() < FLEET_AUCTION_CONFIG.botInspectChance,
           paid: false,
         };
       }

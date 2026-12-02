@@ -565,7 +565,7 @@ function applyDodgeIfActive(oppDmg) {
   if (!BATTLE.dodgeChance) return oppDmg;
   const chance = BATTLE.dodgeChance;
   BATTLE.dodgeChance = 0;
-  if (Math.random() < chance) {
+  if (rnd() < chance) {
     const specialName = (VEHICLE_SPECIALS[RUN.hero?.heroId] || {}).name || 'Evasive Maneuver';
     battleLog(`${specialName} pays off - you dodge the hit entirely!`);
     playSfx('dodge');

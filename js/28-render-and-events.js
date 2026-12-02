@@ -1152,7 +1152,7 @@ function render(html) {
             `Supply Cache: ${siphonKind === 'fuel' ? '+15 Fuel' : siphonKind === 'gems' ? '+6 Gems' : '+12 Energy'}. ` +
             `Your next battle's opening draw is 3 cards smaller.`;
         } else if (kind === 'overclock') {
-          if (Math.random() < 0.7) {
+          if (rnd() < 0.7) {
             RUN.maxHealth += 20;
             RUN.health += 20;
             RUN.lastNotice = 'Supply Cache: +20 Max HP for the rest of this run.';
@@ -1328,7 +1328,16 @@ function render(html) {
   const startRunBtn = document.getElementById('startRunBtn');
   if (startRunBtn)
     startRunBtn.onclick = () => {
+      DAILY_PICK = false;
       clearRunSave();
+      render(starterSelectScreen());
+    };
+  const dailyRunBtn = document.getElementById('dailyRunBtn');
+  if (dailyRunBtn)
+    dailyRunBtn.onclick = () => {
+      if (loadRunSave() && !confirm('Start the Daily Run? This overwrites your saved run.')) return;
+      clearRunSave();
+      DAILY_PICK = true;
       render(starterSelectScreen());
     };
   const continueRunBtn = document.getElementById('continueRunBtn');
@@ -1371,7 +1380,11 @@ function render(html) {
         render(mapScreen());
       }
     };
-  app.querySelectorAll('[data-pick]').forEach((el) => (el.onclick = () => initRunWithStarter(el.dataset.pick)));
+  app.querySelectorAll('[data-pick]').forEach((el) => (el.onclick = () => {
+      const daily = DAILY_PICK;
+      DAILY_PICK = false;
+      initRunWithStarter(el.dataset.pick, daily);
+    }));
   document.body.classList.toggle('world-1', !!(RUN && RUN.world === 1));
   document.body.classList.toggle('world-2', !!(RUN && RUN.world === 2));
   document.body.classList.toggle('world-3', !!(RUN && RUN.world >= 3 && RUN.world <= 4));

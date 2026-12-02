@@ -975,7 +975,7 @@ function pickShopStock() {
   const SUIT_INFERNO_IDS = ['spade_inferno', 'heart_inferno', 'club_inferno', 'diamond_inferno'];
   const ownedIds = new Set(RUN.hero?.items || []);
   const starterIds = new Set(RUN.starterItemIds || []);
-  const allowHexItems = (RUN.world || 1) >= HEX_SHOP_MIN_WORLD && Math.random() < HEX_SHOP_CHANCE;
+  const allowHexItems = (RUN.world || 1) >= HEX_SHOP_MIN_WORLD && rnd() < HEX_SHOP_CHANCE;
   const pool = Object.values(ITEMS).filter(
     (it) =>
       it.cost > 0 &&
@@ -1518,7 +1518,7 @@ function starterSelectScreen() {
     <div class="wo" style="max-width:800px;margin:0 auto">
       <div class="wo-stripe"></div>
       <div class="wo-body">
-        <h1>Pick Your <em>Vehicle</em></h1>
+        <h1>Pick Your <em>Vehicle</em></h1>${DAILY_PICK ? `<div class="note" style="text-align:center;margin:-6px 0 10px">Daily Run for ${dailyDateKey()}. The map, shops and chests are the same on every try today.</div>` : ''}
         ${runRulesPanelHTML()}
         <div style="display:flex;gap:8px;margin:8px 0">
           <button class="wo-btn gray" id="starterBackBtn" style="flex:1">Back</button>
@@ -1610,7 +1610,7 @@ function chestConsolation() {
 }
 function rollChestPrize() {
   const row = Math.max(0, RUN.currentRow || 0);
-  const roll = Math.random();
+  const roll = rnd();
   if (roll < 0.4) {
     const ownedIds = new Set(RUN.hero?.items || []);
     const starterIds = new Set(RUN.starterItemIds || []);
@@ -1625,12 +1625,12 @@ function rollChestPrize() {
         (!ownedIds.has(it.id) || starterIds.has(it.id))
     );
     if (pool.length) {
-      const it = pool[Math.floor(Math.random() * pool.length)];
+      const it = pool[Math.floor(rnd() * pool.length)];
       return { kind: 'item', itemId: it.id, label: it.name };
     }
   }
   if (roll < 0.65) {
-    const amount = 80 + 10 * Math.floor(Math.random() * 5);
+    const amount = 80 + 10 * Math.floor(rnd() * 5);
     return { kind: 'coins', amount, label: `${amount} coins` };
   }
   if (roll < 0.85) return { kind: 'gems', amount: 4, label: '4 gems' };
@@ -1673,7 +1673,7 @@ function openChestGame(row, col) {
   }
   if (!node.chestPrize) {
     node.chestPrize = rollChestPrize();
-    node.chestWinner = Math.floor(Math.random() * 3);
+    node.chestWinner = Math.floor(rnd() * 3);
     saveRun();
   }
   CHEST_POPUP = { row, col, stage: 'pick', pick: null, opened: null, final: null, won: false };
@@ -1685,7 +1685,7 @@ function chestPickOne(i) {
   const node = RUN.map.nodes[c.row][c.col];
   c.pick = i;
   const empties = [0, 1, 2].filter((k) => k !== i && k !== node.chestWinner);
-  c.opened = empties[Math.floor(Math.random() * empties.length)];
+  c.opened = empties[Math.floor(rnd() * empties.length)];
   c.stage = 'offer';
   render(mapScreen());
 }

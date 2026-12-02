@@ -78,9 +78,53 @@ function cardIndexOf(arr, card) {
 function cardIncludes(arr, card) {
   return card ? arr.some((x) => x && x.cid === card.cid) : false;
 }
+// Seeded randomness for the Daily Run. In a normal run rnd() is just Math.random(). In a daily run the
+// map, shops, chests and the opening of each fight draw from a stream seeded by the date, so replaying
+// the same day gives the same layout. setRngSeed(tag) restarts the stream at a known point (a new world
+// map, entering a stop, starting a fight).
+let SEEDED_RNG = null;
+function hashSeed(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function makeSeededRng(str) {
+  let a = hashSeed(str);
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function dailySeedNow() {
+  try {
+    return RUN && RUN.dailySeed ? RUN.dailySeed : null;
+  } catch (e) {
+    return null;
+  }
+}
+function setRngSeed(tag) {
+  const seed = dailySeedNow();
+  SEEDED_RNG = seed ? makeSeededRng(seed + '|' + tag) : null;
+}
+function rnd() {
+  if (!SEEDED_RNG && dailySeedNow()) setRngSeed('resume-' + (RUN.world || 1) + '-' + (RUN.currentRow));
+  return SEEDED_RNG ? SEEDED_RNG() : Math.random();
+}
+// Today's Daily Run seed comes from the date on the player's own clock, so it needs no server.
+function dailyDateKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = (Math.random() * (i + 1)) | 0;
+    const j = (rnd() * (i + 1)) | 0;
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;

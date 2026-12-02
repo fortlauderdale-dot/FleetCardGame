@@ -573,6 +573,7 @@ const UPDATE_LOG = [
         'opponent more than twice. Smaller opponent lists can still repeat now and then.'),
     ],
     Misc: [
+      'New: Daily Run button on the Home Screen. Everyone gets the same map, shops and chests for the day, and the first hand of each fight is the same too. Replay it as often as you like to get further. Your best stop and tries for the day show under the button.',
       'Home Screen note changed to say Joziah is the first to beat the entire game.',
     ],
   } },

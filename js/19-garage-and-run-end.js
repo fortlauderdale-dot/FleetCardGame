@@ -15,10 +15,10 @@ function tuneCost(bonus, isSecondary, scope) {
   return SCOPE_TUNE_COST[scope] || 30;
 }
 function pickBlacksmithOptions() {
-  const su1 = SUITS[Math.floor(Math.random() * SUITS.length)];
-  const r1 = 2 + Math.floor(Math.random() * 13);
-  const r2 = 2 + Math.floor(Math.random() * 13);
-  const su3 = SUITS[Math.floor(Math.random() * SUITS.length)];
+  const su1 = SUITS[Math.floor(rnd() * SUITS.length)];
+  const r1 = 2 + Math.floor(rnd() * 13);
+  const r2 = 2 + Math.floor(rnd() * 13);
+  const su3 = SUITS[Math.floor(rnd() * SUITS.length)];
   return [
     { scope: 'card', rank: r1, suit: su1.s, label: `${rankLabel(r1)}${su1.s}`, desc: `Just this one card.` },
     { scope: 'rank', rank: r2, label: `Every ${rankLabel(r2)}`, desc: `Any ${rankLabel(r2)} you draw, any suit.` },
@@ -42,15 +42,15 @@ function boostCard(opt) {
 function rollTreasure(big = false) {
   const mult = big ? 2 : 1;
   const choices = [
-    { kind: 'coins', label: 'Coins', amount: (20 + Math.floor(Math.random() * 31)) * mult, icon: ICON.coin },
+    { kind: 'coins', label: 'Coins', amount: (20 + Math.floor(rnd() * 31)) * mult, icon: ICON.coin },
     usesCoinTravel()
       ? { kind: 'coins', label: 'Travel Budget', amount: FUEL_COIN_VALUE * mult, icon: ICON.coin }
       : { kind: 'fuel', label: 'Fuel', amount: 1 * mult, icon: ICON.fuel },
-    { kind: 'gems', label: 'Gems', amount: (1 + Math.floor(Math.random() * 2)) * mult, icon: ICON.gem },
-    { kind: 'energy', label: 'Energy', amount: (5 + Math.floor(Math.random() * 6)) * mult, icon: ICON.energy },
-    { kind: 'points', label: 'Career Points', amount: (6 + Math.floor(Math.random() * 10)) * mult, icon: ICON.star },
+    { kind: 'gems', label: 'Gems', amount: (1 + Math.floor(rnd() * 2)) * mult, icon: ICON.gem },
+    { kind: 'energy', label: 'Energy', amount: (5 + Math.floor(rnd() * 6)) * mult, icon: ICON.energy },
+    { kind: 'points', label: 'Career Points', amount: (6 + Math.floor(rnd() * 10)) * mult, icon: ICON.star },
   ];
-  const prize = choices[Math.floor(Math.random() * choices.length)];
+  const prize = choices[Math.floor(rnd() * choices.length)];
   let actual = prize.amount;
   if (prize.kind === 'coins') {
     const before = RUN.chips;

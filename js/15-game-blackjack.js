@@ -51,7 +51,7 @@ function weightedBlackjackReward() {
   const slots = FLEET_BLACKJACK_CONFIG.rewardSlots;
   let totalWeight = 0;
   for (const s of slots) totalWeight += Math.max(0, s.weight || 0);
-  let roll = Math.random() * totalWeight;
+  let roll = rnd() * totalWeight;
   for (const s of slots) {
     roll -= Math.max(0, s.weight || 0);
     if (roll <= 0) return coinifyReward(s);

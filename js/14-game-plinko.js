@@ -175,7 +175,7 @@ function openFleetPlinko(options) {
       const idx = [];
       for (let i = 0; i < slotCount; i++) idx.push(i);
       for (let i = idx.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rnd() * (i + 1));
         const t = idx[i];
         idx[i] = idx[j];
         idx[j] = t;

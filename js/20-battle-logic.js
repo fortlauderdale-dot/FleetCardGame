@@ -61,6 +61,7 @@ function effectiveOpponentDef(opponentDef, castleStage = 0, row = 0) {
 }
 function startBattle(opponentDef, row, col, castleStage = 0) {
   primeAudioChannel();
+  setRngSeed('battle-' + (RUN && RUN.world) + '-' + row + '-' + col + '-' + castleStage);
   IN_BATTLE = true;
   const nodeDef = RUN.map?.nodes?.[row]?.[col];
   let oppDef = effectiveOpponentDef(opponentDef, castleStage, row);
@@ -158,7 +159,7 @@ function startBattle(opponentDef, row, col, castleStage = 0) {
   for (let i = 0; i < 1 + META.levels.reveal; i++) {
     const hidden = BATTLE.oppPool.filter((c) => !c.revealed);
     if (!hidden.length) break;
-    hidden[(Math.random() * hidden.length) | 0].revealed = true;
+    hidden[(rnd() * hidden.length) | 0].revealed = true;
   }
   render(battleScreen());
   scrollBattleToBoard();
@@ -256,7 +257,7 @@ function drawOpponentPoolCards(n) {
     });
   } else {
     drawn.forEach((c) => {
-      c.revealed = Math.random() < revealFraction(BATTLE.row);
+      c.revealed = rnd() < revealFraction(BATTLE.row);
     });
   }
   return drawn;
@@ -293,7 +294,7 @@ function battleLog(msg) {
 function tryApplyCurse(specOverride) {
   const spec = specOverride || BATTLE.opponent.curse;
   if (!spec) return;
-  if (Math.random() > (spec.chance ?? 1)) return;
+  if (rnd() > (spec.chance ?? 1)) return;
   const eligible = RUN.hero.items
     .map((id, i) => `${id}_${i}`)
     .filter((key) => {
@@ -305,7 +306,7 @@ function tryApplyCurse(specOverride) {
     spec.count === 'all'
       ? eligible.length
       : spec.count === 'random'
-        ? 1 + Math.floor(Math.random() * Math.min(3, eligible.length))
+        ? 1 + Math.floor(rnd() * Math.min(3, eligible.length))
         : Math.min(spec.count, eligible.length);
   const chosen = shuffle([...eligible]).slice(0, count);
   BATTLE.itemCurses = BATTLE.itemCurses || {};
@@ -330,7 +331,7 @@ function tryApplyCurse(specOverride) {
 function tryApplyHex(specOverride) {
   const spec = specOverride || BATTLE.opponent.hex;
   if (!spec) return;
-  if (Math.random() > (spec.chance ?? 1)) return;
+  if (rnd() > (spec.chance ?? 1)) return;
   const eligible = RUN.hero.items
     .map((id, i) => `${id}_${i}`)
     .filter((key) => {
@@ -359,7 +360,7 @@ function tryApplyHex(specOverride) {
 function tryApplyFreeze(specOverride) {
   const spec = specOverride || BATTLE.opponent.ice;
   if (!spec) return;
-  if (Math.random() > (spec.chance ?? 1)) return;
+  if (rnd() > (spec.chance ?? 1)) return;
   const eligible = RUN.hero.items
     .map((id, i) => `${id}_${i}`)
     .filter((key) => {

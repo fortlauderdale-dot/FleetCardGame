@@ -637,7 +637,7 @@ function resolveOpponentAttackEffect(attack, oppDmg) {
   if (attack.discardHand) {
     const n = Math.min(attack.discardHand.count || 1, BATTLE.hand.length);
     for (let i = 0; i < n; i++) {
-      const idx = Math.floor(Math.random() * BATTLE.hand.length);
+      const idx = Math.floor(rnd() * BATTLE.hand.length);
       const [card] = BATTLE.hand.splice(idx, 1);
       BATTLE.recentDiscard.push(card);
     }
@@ -656,7 +656,7 @@ function resolveOpponentAttackEffect(attack, oppDmg) {
         return it && it.kind !== 'storage';
       });
     if (burnable.length) {
-      const k = burnable[Math.floor(Math.random() * burnable.length)];
+      const k = burnable[Math.floor(rnd() * burnable.length)];
       BATTLE.itemBurns = BATTLE.itemBurns || {};
       BATTLE.itemBurnStep = BATTLE.itemBurnStep || {};
       BATTLE.itemBurnFresh = BATTLE.itemBurnFresh || {};
@@ -1381,7 +1381,7 @@ function winBattle(outlast) {
             equippedItemCount(RUN.hero) >= RUN.itemCap ? fullPool.filter((it) => it.weightless) : fullPool;
           const pool = eligiblePool.length ? eligiblePool : fullPool;
           wonItem = (pool.length ? pool : Object.values(ITEMS))[
-            Math.floor(Math.random() * (pool.length ? pool.length : Object.values(ITEMS).length))
+            Math.floor(rnd() * (pool.length ? pool.length : Object.values(ITEMS).length))
           ];
         }
         // Weightless rewards bypass the item-cap check entirely.

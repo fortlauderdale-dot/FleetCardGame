@@ -15,6 +15,7 @@ function opponentHasHex(o) {
   return (o.items || []).some((id) => ITEMS[id] && ITEMS[id].kind === 'hex');
 }
 function generateMap() {
+  setRngSeed('map-' + (RUN.world || 1));
   const nodes = [],
     edges = [];
   const castleRow = 10;
@@ -24,7 +25,7 @@ function generateMap() {
   const castleCol = 0;
   const worldMultiplier = RUN.worldMultiplier || 1.0;
   const highwayPools = WORLD_POOLS_BY_WORLD[RUN.world] || WORLD_1_POOLS;
-  const regularPool = highwayPools.regulars.filter((o) => !opponentHasHex(o) || Math.random() < HEX_REGULAR_KEEP);
+  const regularPool = highwayPools.regulars.filter((o) => !opponentHasHex(o) || rnd() < HEX_REGULAR_KEEP);
   const highwayRegularQueue = shuffle([...regularPool]);
   const eggQueue = shuffle([...EASTER_EGG_OPPONENTS]);
   const diffUse = {},
@@ -32,12 +33,12 @@ function generateMap() {
   const world1BonusEggs = RUN.world === 1 ? WORLD_1_BONUS_EGGS.map((o) => ({ o, used: false })) : [];
   function nextHighwayRegular(row) {
     for (const be of world1BonusEggs) {
-      if (!be.used && Math.random() < EASTER_EGG_SPAWN_CHANCE) {
+      if (!be.used && rnd() < EASTER_EGG_SPAWN_CHANCE) {
         be.used = true;
         return be.o;
       }
     }
-    if (Math.random() < EASTER_EGG_SPAWN_CHANCE) {
+    if (rnd() < EASTER_EGG_SPAWN_CHANCE) {
       if (!eggQueue.length) eggQueue.push(...shuffle([...EASTER_EGG_OPPONENTS]));
       return eggQueue.pop();
     }
@@ -73,7 +74,7 @@ function generateMap() {
     // rows with 3 use all lanes, and those side nodes weave into the middle line from above/below.
     if (k >= 3) return [0, 1, 2];
     if (k === 1) return [1];
-    return Math.random() < 0.5 ? [0, 1] : [1, 2];
+    return rnd() < 0.5 ? [0, 1] : [1, 2];
   }
   const rowLanes = rowCounts.map((k) => pickLanesForRow(k));
   // The Fleet Compound is the run's central hub - keep it anchored on the middle lane so the
@@ -98,7 +99,7 @@ function generateMap() {
   nodes[1].forEach((n) => (n.type = 'battle'));
   // Row 2 is the fork: the Dealership and the matching game, on random sides each run.
   {
-    const shopCol = Math.random() < 0.5 ? 0 : 1;
+    const shopCol = rnd() < 0.5 ? 0 : 1;
     nodes[2][shopCol] = { type: 'shop', lane: nodes[2][shopCol].lane };
     nodes[2][1 - shopCol] = { type: 'match_hazard', lane: nodes[2][1 - shopCol].lane };
   }
@@ -184,9 +185,9 @@ function generateMap() {
       cur.forEach((n1, a) => {
         const byDist = next.map((n2, b) => ({ b, dist: Math.abs(n2.lane - n1.lane) })).sort((x, y) => x.dist - y.dist);
         add(a, byDist[0].b);
-        if (byDist[1] && byDist[1].dist <= 1 && Math.random() < 0.55) add(a, byDist[1].b);
+        if (byDist[1] && byDist[1].dist <= 1 && rnd() < 0.55) add(a, byDist[1].b);
         const jump = byDist.find((cd) => cd.dist >= 2);
-        if (jump && Math.random() < 0.22) add(a, jump.b);
+        if (jump && rnd() < 0.22) add(a, jump.b);
       });
       next.forEach((n2, b) => {
         if (!edges.some((e) => e.fromRow === r && e.toCol === b)) {
@@ -222,7 +223,7 @@ function generateMap() {
         });
       }
       if (!spots.length) return;
-      const { r, c } = spots[Math.floor(Math.random() * spots.length)];
+      const { r, c } = spots[Math.floor(rnd() * spots.length)];
       nodes[r][c] = { type: 'chest_hazard', lane: nodes[r][c].lane };
     });
   }
@@ -374,7 +375,7 @@ const WORLD_DIFFICULTY_STEP = 0.45;
 function worldDifficultyMultiplier(world) {
   return WORLD_DIFFICULTY_BASE + (Math.max(1, world) - 1) * WORLD_DIFFICULTY_STEP;
 }
-function initRunWithStarter(id) {
+function initRunWithStarter(id, daily = false) {
   const L = META.levels;
   const baseHero = HEROES[id];
   DUNGEON_WIN_POPUP = null;
@@ -448,6 +449,12 @@ function initRunWithStarter(id) {
   };
   RUN.world = 1;
   RUN.worldCleared = false;
+  if (daily) {
+    RUN.dailySeed = 'FleetDuel-' + dailyDateKey();
+    RUN.dailyDate = dailyDateKey();
+    dailyNoteAttempt();
+  }
+  SEEDED_RNG = null;
   RUN.map = generateMap();
   RUN.bossRow = RUN.map.nodes.length - 1;
   saveRun();
@@ -496,11 +503,13 @@ function commitNode(row, col) {
   RUN.currentRow = row;
   RUN.currentCol = col;
   RUN.path.push({ row, col });
+  dailyNoteProgress();
   saveRun();
 }
 function selectNode(row, col) {
   RUN.onboardingDismissed = true;
   const node = RUN.map.nodes[row][col];
+  setRngSeed('node-' + RUN.world + '-' + row + '-' + col);
   payTravelCost();
   if (node.type === 'battle') {
     startBattle(node.opponent, row, col);
@@ -528,7 +537,7 @@ function selectNode(row, col) {
     RETURN_TO_CASTLE_MENU = false;
     render(overdriveBayScreen('map'));
   } else if (node.type === 'treasure') {
-    if (!node.big && Math.random() < 0.15) {
+    if (!node.big && rnd() < 0.15) {
       TREASURE_POPUP = { choice: true };
       playSfx('open');
       render(mapScreen());
@@ -1030,4 +1039,40 @@ function applyPlinkoHaul(haul) {
   }
   saveRun();
   render(RETURN_TO_CASTLE_MENU ? castleMenuScreen() : mapScreen());
+}
+
+
+// ████████████████████████████████████████████████████████████████████████████████████
+// ██                                                                                ██
+// ██  Daily Run                                                                     ██
+// ██  One seed per calendar day. Same map, shops, chests and fight openings on every ██
+// ██  replay that day. Best progress and attempts are kept per day in META.daily.   ██
+// ██                                                                                ██
+// ████████████████████████████████████████████████████████████████████████████████████
+
+let DAILY_PICK = false;
+function dailyRecord() {
+  const key = dailyDateKey();
+  if (!META.daily || META.daily.date !== key) META.daily = { date: key, attempts: 0, bestWorld: 0, bestStop: 0 };
+  return META.daily;
+}
+function dailyNoteAttempt() {
+  const rec = dailyRecord();
+  rec.attempts++;
+  saveMeta();
+}
+function dailyNoteProgress() {
+  if (!RUN || !RUN.dailySeed || RUN.dailyDate !== dailyDateKey()) return;
+  const rec = dailyRecord();
+  const stop = RUN.path.length;
+  if (RUN.world > rec.bestWorld || (RUN.world === rec.bestWorld && stop > rec.bestStop)) {
+    rec.bestWorld = RUN.world;
+    rec.bestStop = stop;
+    saveMeta();
+  }
+}
+function dailyButtonNote() {
+  const rec = dailyRecord();
+  if (!rec.attempts) return 'Same map for everyone today. Replay it as often as you like.';
+  return `Best today: World ${rec.bestWorld}, stop ${rec.bestStop}. Tries: ${rec.attempts}.`;
 }

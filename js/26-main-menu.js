@@ -150,6 +150,8 @@ function metaScreen() {
           }
         </div>
         ${hasSave ? `<button class="wo-btn gray homeBtn" id="startRunBtn">New Run (overwrites save)</button>` : ''}
+        <button class="wo-btn teal homeBtn" id="dailyRunBtn">Daily Run</button>
+        <div class="note" style="margin:-2px 0 8px;text-align:center">${dailyButtonNote()}</div>
         <button class="wo-btn amber homeBtn" id="viewUpgradesBtn">Career Point Upgrades (${META.points})</button>
         ${homeStatsHTML()}
         ${homeTipBannerHTML()}

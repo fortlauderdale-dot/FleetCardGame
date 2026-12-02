@@ -7,7 +7,7 @@
 
 function pickNodeType(forcedType) {
   if (forcedType) return forcedType;
-  const r = Math.random();
+  const r = rnd();
   if (r < 0.58) return 'battle';
   if (r < 0.67) return 'rest';
   if (r < 0.75) return 'blacksmith';

@@ -405,6 +405,9 @@ function resIcon(file, emoji, folder = 'Icons/') {
 // used for map-node art (Dealership, Fleet Compound, Fleet Blackjack, etc.) where the icon renders at
 // several different fixed sizes (small on the map, larger in the Stop Details popup) rather than
 // scaling with surrounding text.
+// A computer is a wide screen with a mouse. Phones and tablets held by touch never match, so they keep the phone layout.
+// css/10-desktop-layout.css uses the same test.
+const DESKTOP_QUERY = '(min-width: 900px) and (hover: hover) and (pointer: fine)';
 function iconImg(file, fallback, px, folder = 'Icons/') {
   return (
     `<span class="vart" style="width:${px}px;height:${px}px;font-size:${px}px"><img ` +

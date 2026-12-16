@@ -207,9 +207,6 @@ function nodePopupContent(r, c) {
       heroImg: 'Icons/node-mystery-chests.png',
       rows: [],
       centerTitle: true,
-      extra:
-        `<div class="note" style="text-align:center">Three chests, one prize. Pick one, ` +
-        `then you get a chance to switch. Every other chest holds 1 fuel.</div>`,
       actionLabel: 'Go Here',
     };
   if (node.type === 'match_hazard')
@@ -357,14 +354,22 @@ ${buttonsHTML}
   </div>`
   );
 }
+// Column spacing on the map. A computer gets wider spacing so the lines between stops are not steep and long.
+function mapColW() {
+  return window.matchMedia && window.matchMedia(DESKTOP_QUERY).matches ? 150 : 118;
+}
 function mapScreen() {
   const rows = RUN.map.nodes;
-  const colW = 118;
+  const colW = mapColW();
   // Taller map on a phone held upright so it fills more of the screen
+  // On a computer (wide screen with a mouse) the map gets more height so the rows are not squeezed together.
+  const onComputer = !!(window.matchMedia && window.matchMedia(DESKTOP_QUERY).matches);
   const mapH =
     window.innerHeight > window.innerWidth && window.innerWidth <= 700
       ? Math.round(Math.min(620, Math.max(336, window.innerHeight * 0.58)))
-      : 336;
+      : onComputer
+        ? Math.round(Math.min(580, Math.max(480, window.innerHeight - 260)))
+        : 336;
   // Rows keep a small fixed margin from the top and bottom edge, so a taller map spreads the rows apart
   // instead of adding empty space above and below them.
   // The map box has 16px of padding and border above the nodes and 14px below, so the top row sits 6px in from the
@@ -398,7 +403,7 @@ function mapScreen() {
       RUN.path.some((p) => p.row === e.fromRow && p.col === e.fromCol) &&
       RUN.path.some((p) => p.row === e.toRow && p.col === e.toCol);
     svgLines +=
-      `<path d="M ${x1} ${y1} C ${x1 + 28} ${y1}, ${x2 - 28} ${y2}, ${x2} ${y2}"
+      `<path d="M ${x1} ${y1} C ${x1 + colW * 0.3} ${y1}, ${x2 - colW * 0.3} ${y2}, ${x2} ${y2}"
       fill="none" stroke="${traveled ? '#ffc44d' : '#7f9180'}" stroke-width="${traveled ? 5 : 3}" ` +
       `stroke-linecap="round" ${traveled ? 'style="filter:drop-shadow(0 0 4px ' + '#1fb6a6)"' : ''}/>`;
   }

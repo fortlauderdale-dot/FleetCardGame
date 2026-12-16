@@ -588,4 +588,20 @@ const UPDATE_LOG = [
       'Home Screen note changed to say Joziah is the first to beat the entire game.',
     ],
   } },
+  { date: '2026-12-14', categories: {
+    Visual: [
+      'On a computer, the map is taller and the stops are spaced further apart, so they are not squeezed together. Phones and tablets keep the layout they had.',
+      'Mystery Chests: the three chests sit in a row on a computer. Your pick and the best prize are marked, every opened chest shows what was inside, and Stay or Switch sits under the chest it applies to. Winning stays on the same screen instead of opening a second popup.',
+      'Fleet Blackjack: the dealer hands are on top, the cards you draw are in the middle with Hit and Stand, and your hands are on the bottom. Prizes sit above the dealer cards, and all cards are the same size.',
+    ],
+    'Item cards': [
+      'Dealer\'s Choice now has an Attack button and a Defend button right on the card, so there is no mode to switch. The card is the same size as every other Item.',
+    ],
+    Misc: [
+      'Fleet Blackjack: the dealer\'s cards now turn over one at a time at the end of a round, and the round goes straight to the reveal when every hand is busted or locked.',
+    ],
+    Audio: [
+      'The sound button now sits after the music credit under the map, and in its own strip at the bottom of a battle, instead of floating in the corner. On other screens it stays in the corner.',
+    ],
+  } },
 ];

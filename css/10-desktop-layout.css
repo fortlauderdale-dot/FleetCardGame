@@ -1,0 +1,52 @@
+/* ████████████████████████████████████████████████████████████████████████████████████ */
+/* ██                                                                                ██ */
+/* ██  Desktop Layout                                                                ██ */
+/* ██  Extra room on a computer. Phones and tablets never match this test.            ██ */
+/* ██                                                                                ██ */
+/* ████████████████████████████████████████████████████████████████████████████████████ */
+
+/* Same test as DESKTOP_QUERY in js/02-effects-and-icons.js (the map reads it to pick its height). */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  #app {
+    padding-top: 72px;
+  }
+  .panel {
+    margin-bottom: 16px;
+  }
+  #map-viewport .panel {
+    padding: 18px 22px;
+  }
+  .regionCaption {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+  .musicBar {
+    margin-top: 8px;
+  }
+  .musicCredit {
+    font-size: 12px;
+  }
+  .musicBarPanel {
+    padding: 6px 22px;
+  }
+}
+
+/* Popups on a computer. The width test is lower than above so a window that is not maximized still gets it. */
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  /* Mystery Chests: all three chests in one row */
+  .map-popup-overlay .wo.chestWo {
+    max-width: 720px;
+  }
+  .chestGrid {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+  .chestCol {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .chestGrid .cacheOpt {
+    min-height: 150px;
+  }
+  .bjRow { gap: 14px; }
+}

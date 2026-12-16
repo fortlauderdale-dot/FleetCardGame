@@ -120,7 +120,7 @@ function render(html) {
     if (RUN && mw.querySelector('.mapnode-wrap')) {
       requestAnimationFrame(() => {
         const row = Math.max(0, RUN.currentRow);
-        const colW = 118;
+        const colW = mapColW();
         const target = Math.max(0, row * colW - mw.clientWidth * 0.15);
         mw.scrollLeft = target;
         MAP_SCROLL_X = target;
@@ -198,19 +198,19 @@ function render(html) {
         useAbility(el.dataset.ability);
       })
   );
-  app.querySelectorAll('[data-choice]').forEach((el) => {
-    el.onclick = (e) => {
-      e.stopPropagation();
-      toggleChoiceMode(el.dataset.choice);
-    };
-  });
   app.querySelectorAll('[data-attack]').forEach((el) => {
     el.onclick = (e) => {
       e.stopPropagation();
       const match = el.dataset.attack.match(/^(.+)_(\d+)$/);
       if (!match) return;
       const wasStep = window.__combatTrainingStep;
+      // Dealer's Choice has an Attack and a Defend button. The one tapped sets the mode for this shot only.
+      if (el.dataset.mode) {
+        BATTLE.choiceMode = BATTLE.choiceMode || {};
+        BATTLE.choiceMode[el.dataset.attack] = el.dataset.mode;
+      }
       executePlayerAttack(match[1], Number(match[2]));
+      if (el.dataset.mode && BATTLE && BATTLE.choiceMode) delete BATTLE.choiceMode[el.dataset.attack];
       if ((wasStep === 3 || wasStep === 4) && typeof window.renderCombatTrainingStep === 'function')
         window.renderCombatTrainingStep(4);
     };

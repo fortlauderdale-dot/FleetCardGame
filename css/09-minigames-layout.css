@@ -186,3 +186,71 @@
   .pairRewardsGrid { font-size: 14px !important; gap: 8px 6px !important; }
   .pairRewardsGrid .matchSwatch { width: 40px !important; height: 54px !important; font-size: 28px !important; border-radius: 6px !important; }
 }
+
+/* Fleet Blackjack: every card is the size of the cards you draw, the how-to line has room around it, and dealer cards flip over. */
+.fleetBjHandCards .card.sm {
+  width: 46px;
+  height: 64px;
+  font-size: 16px;
+}
+.fleetBjHandCards .card.sm div:last-child {
+  font-size: 23px !important;
+}
+.fleetBjHandCards .card.back.sm::after {
+  font-size: 18px;
+}
+.fleetTwoOne .fleetBjHandCards {
+  min-height: 68px;
+}
+.fleetBjHandCards.many .card:not(:first-child) {
+  margin-left: -16px;
+}
+.fleetGame h1 + .fleetGameNote {
+  max-width: 460px;
+  margin: 0 auto 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+#fleetBjMessage:empty {
+  display: none;
+}
+#fleetBjMessage {
+  margin-bottom: 4px;
+}
+@keyframes bjFlip {
+  0% { transform: rotateY(90deg) scale(0.9); }
+  100% { transform: rotateY(0) scale(1); }
+}
+.card.flipIn {
+  animation: bjFlip 0.4s ease-out;
+}
+@media (prefers-reduced-motion: reduce) { .card.flipIn { animation: none; } }
+
+/* Fleet Blackjack board: dealer hands on top, the cards you draw in the middle, your hands underneath. */
+.bjRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 720px; margin: 0 auto; }
+.bjRow .bjCell { min-width: 0; padding: 8px 6px; }
+.bjCell .fleetBjHandReward { font-size: 16px; margin-bottom: 4px; }
+.bjCards { min-height: 68px; gap: 0 !important; flex-wrap: nowrap !important; }
+.bjCards .card { flex: none; }
+.bjCards .card:not(:first-child) { margin-left: calc(4px - max(0px, (var(--n) * 46px + (var(--n) - 1) * 4px - 100%) / (var(--n) - 1))); }
+.bjMid { max-width: 720px; margin: 8px auto; min-height: 104px; padding: 6px; border: 2px dashed rgba(255,255,255,.12); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.bjGrid { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 6px; row-gap: 8px; max-width: 748px; margin: 0 auto; }
+.bjGrid > .bjRow { max-width: none; width: 100%; }
+.bjGrid > .bjMid { max-width: none; width: 100%; margin: 0; box-sizing: border-box; }
+.bjSide { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--dim); display: flex; align-items: center; justify-content: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-height: 100%; }
+.bjPrize { text-align: center; font-size: 17px; font-weight: 800; color: #f5c451; }
+.bjPrize.busted { opacity: 0.4; text-decoration: line-through; }
+.bjCell .bjLine { justify-content: center; min-height: 18px; }
+/* Blackjack: totals sit in the corner of each box so the cards have no empty strip above them, and taps respond at once. */
+.bjRow .bjCell { position: relative; padding: 6px; transition: none; }
+.bjCell .bjLine { position: absolute; top: 3px; right: 6px; min-height: 0; margin: 0; z-index: 1; }
+.bjCell .bjLine span { display: none; }
+.bjCards { min-height: 64px; }
+.bjCell .fleetBjHandOutcome { position: absolute; left: 6px; top: 3px; margin: 0; }
+.bjBottom { text-align: center; margin-top: auto; padding-top: 14px; }
+.map-popup-overlay .wo-body.fleetGame { display: flex; flex-direction: column; min-height: 520px; }
+.card.pick, .bjCell { touch-action: manipulation; }
+.bjGrid, .bjMid { width: 100%; box-sizing: border-box; }
+.bjCell .bjLine { border: 0 !important; padding: 0 !important; }
+.bjRow .bjCell { padding: 22px 6px 8px; }
+.bjGrid > .bjMid { width: auto; justify-self: center; min-width: min(330px, 100%); max-width: 100%; padding: 6px 14px; }

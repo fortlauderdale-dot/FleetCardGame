@@ -255,12 +255,7 @@ function runUtilityItem(item, itemId, index, slotKey, cards, idxs, cardsStr) {
   return false;
 }
 
-// ---- Dealer's Choice: the player picks attack or block before firing ------------------------------------------------
-function toggleChoiceMode(slotKey) {
-  BATTLE.choiceMode = BATTLE.choiceMode || {};
-  BATTLE.choiceMode[slotKey] = BATTLE.choiceMode[slotKey] === 'block' ? 'attack' : 'block';
-  render(battleScreen());
-}
+// ---- Dealer's Choice: the Attack and Defend buttons on the card set the mode for that shot ------------------------------------------------
 function choiceKindFor(item, slotKey) {
   if (!item.modeChoice) return null;
   return BATTLE.choiceMode && BATTLE.choiceMode[slotKey] === 'block' ? 'defense' : 'damage';

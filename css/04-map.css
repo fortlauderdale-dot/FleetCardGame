@@ -463,7 +463,19 @@
 /* Mystery Chests */
 .chestBox { position: relative; }
 .chestBox .chestIcon { font-size: 44px; line-height: 1; display: block; margin-bottom: 4px; }
-.chestBox.chestMine { box-shadow: 0 0 0 2px var(--blue) inset, 0 0 14px rgba(74, 95, 199, 0.65); }
+.chestGrid { padding-top: 10px; }
+.chestCol { flex: 0 0 calc(50% - 5px); display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.chestCol .cacheOpt { flex: none; width: 100%; }
+.chestCol .chestAct { width: 100%; margin: 0; }
+.chestWo .wo-eyebrow, .chestWo h1 { text-align: center; }
+.chestBox .cacheReward { line-height: 1.15; overflow-wrap: anywhere; }
+.chestBox .chestTag { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 1px 1px 0 #0b0f19; }
+.chestBox .chestTag.mine { background: #5b73e6; color: #fff; }
+.chestBox .chestTag.best { background: #f5c451; color: #1a1a2e; }
+.chestBox.chestPick { border-color: #7c91ff; box-shadow: 0 0 0 2px #7c91ff inset, 0 0 18px rgba(124, 145, 255, 0.75); }
+.chestBox.chestBest { border-color: #f5c451; background: #2b2a1c; box-shadow: 0 0 0 2px #f5c451 inset, 0 0 20px rgba(245, 196, 81, 0.8); }
+.chestBox.chestBest.chestPick { box-shadow: 0 0 0 2px #f5c451 inset, 0 0 0 5px #7c91ff, 0 0 20px rgba(245, 196, 81, 0.8); }
+.chestBox.chestDim { opacity: 0.5; }
 .chestBox.chestGone { animation: chestPull 0.9s ease-out forwards; pointer-events: none; }
 .chestBox.chestGone .chestIcon { animation: chestShake 0.35s ease-in-out 2; }
 .chestBox.chestReveal .chestIcon { animation: chestPop 0.4s ease-out; }
@@ -471,7 +483,7 @@
 @keyframes chestPull {
   0% { transform: translateY(0) scale(1); opacity: 1; }
   40% { transform: translateY(0) scale(1.06); opacity: 1; }
-  100% { transform: translateY(26px) scale(0.82); opacity: 0.4; filter: grayscale(0.8); }
+  100% { transform: scale(0.5); opacity: 0.55; filter: grayscale(0.6); }
 }
 @keyframes chestPop { 0% { transform: scale(0.6); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .chestBox.chestGone, .chestBox .chestIcon { animation: none !important; } }

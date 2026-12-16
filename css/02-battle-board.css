@@ -929,6 +929,22 @@ body:has(.targetBar) #app {
 .itemCard .itemChipRow .attackChip {
   margin-top: 0;
 }
+/* Dealer's Choice: Attack and Defend sit side by side and share the card width, so the card keeps the standard size. */
+.itemCard .itemChipRow.modeRow {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  padding: 0 2px;
+  box-sizing: border-box;
+}
+.itemCard .itemChipRow.modeRow .attackChip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 3px 0;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-align: center;
+}
 .itemCard-cards-sec .note {
   margin-top: 2px !important;
 }

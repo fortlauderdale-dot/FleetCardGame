@@ -52,6 +52,7 @@ Each file starts with a dark boxed title. Search for `██` to jump between se
 | 07-minigames | Plinko, Blackjack, Poker, Auction styles |
 | 08-phone-layout | Tighter spacing on phones |
 | 09-minigames-layout | Blackjack and Poker hand layout |
+| 10-desktop-layout | Extra room on a computer (wide screen with a mouse). Phones and tablets never match it |
 
 ## Common changes and the files they touch
 
@@ -60,6 +61,8 @@ Each file starts with a dark boxed title. Search for `██` to jump between se
 - New vehicle: 05-vehicles, 04-item-catalog (starter Items), 25-update-log
 - Map look or behavior: 22-screens-map, 04-map.css, 13-map-and-run
 - Battle screen look: 23-screens-battle, 02-battle-board.css, 06-phone-battle.css
+- Computer-only spacing: 10-desktop-layout.css, and DESKTOP_QUERY in 02-effects-and-icons (the map reads it for its height). Keep both tests the same
+- Sound button placement: 30-music (musicMountControls), 01-base.css
 - Battle rules: 20-battle-logic, 21-battle-actions
 - Difficulty numbers: 10-difficulty-settings
 - New music track (a world can list several in [ ] and they cycle): music/ folder, MUSIC_TRACKS in 30-music, sw.js (file list and CACHE_VERSION), 25-update-log

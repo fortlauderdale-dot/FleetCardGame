@@ -82,6 +82,7 @@ function saveMusicPrefs() {
   } catch (e) {}
 }
 
+let MUSIC_UI = null; // the round button and its panel, moved between the corner and the map or battle screen
 let MUSIC_MASTER = null; // gain node every track runs through (volume lives here)
 let MUSIC_NOW = null; // { key, id, track, src, gain } for the track that is playing or fading in
 const MUSIC_NEXT = {}; // which song in a world's list plays next
@@ -214,10 +215,8 @@ function musicSync() {
   const app = document.getElementById('app');
   const onHome = !!(app && app.querySelector('#startRunBtn, #continueRunBtn'));
   if (onHome) musicPlay('home');
-  else if (typeof RUN !== 'undefined' && RUN && RUN.world) {
-    musicShowMapCredit();
-    musicPlay(RUN.world);
-  }
+  else if (typeof RUN !== 'undefined' && RUN && RUN.world) musicPlay(RUN.world);
+  musicMountControls();
 }
 
 // What the panel shows for the track that belongs to the current screen (one track per world).
@@ -238,16 +237,38 @@ function musicCurrentCredit() {
   const t = MUSIC_NOW && typeof RUN !== 'undefined' && RUN && MUSIC_NOW.key === RUN.world ? MUSIC_NOW.track : first;
   return t && t.credit ? t.credit : '';
 }
-function musicShowMapCredit() {
-  const caption = document.querySelector('#app .regionCaption');
-  if (!caption || document.getElementById('musicCredit')) return;
-  const track = musicCurrentCredit();
-  if (!track) return;
-  const line = document.createElement('div');
-  line.id = 'musicCredit';
-  line.className = 'musicCredit';
-  line.textContent = 'Music: ' + track;
-  caption.insertAdjacentElement('afterend', line);
+// Where the sound button lives. On the map it sits beside the music credit under the map. In a battle it sits in its own
+// strip at the bottom of the battle screen. Everywhere else it stays a small round button in the corner.
+// The button and its panel are built once and moved, so the panel stays open and keeps its settings across screens.
+function musicMountControls() {
+  const wrap = document.getElementById('musicWrap');
+  if (!wrap || !MUSIC_UI) return;
+  let bar = document.getElementById('musicBar');
+  if (!bar) {
+    const caption = document.querySelector('#app .regionCaption');
+    const battle = document.querySelector('#app #battle-viewport');
+    bar = document.createElement('div');
+    bar.id = 'musicBar';
+    bar.className = 'musicBar';
+    bar.innerHTML = '<span id="musicCredit" class="musicCredit"></span>';
+    if (caption) caption.insertAdjacentElement('afterend', bar);
+    else if (battle) {
+      const box = document.createElement('div');
+      box.className = 'panel musicBarPanel';
+      box.appendChild(bar);
+      battle.appendChild(box);
+    } else bar = null;
+  }
+  if (bar) {
+    bar.appendChild(MUSIC_UI.btn);
+    bar.appendChild(MUSIC_UI.panel);
+    wrap.classList.add('musicInline');
+  } else {
+    wrap.appendChild(MUSIC_UI.panel);
+    wrap.appendChild(MUSIC_UI.btn);
+    wrap.classList.remove('musicInline');
+  }
+  musicRefreshPanel();
 }
 
 // ---- Controls: a small round button that opens a panel with on/off, volume and a sound test ----
@@ -266,7 +287,7 @@ function musicRefreshPanel() {
   const credit = document.getElementById('musicPanelCredit');
   if (credit) credit.textContent = musicNowText();
   const mapCredit = document.getElementById('musicCredit');
-  if (mapCredit && musicCurrentCredit()) mapCredit.textContent = 'Music: ' + musicCurrentCredit();
+  if (mapCredit) mapCredit.textContent = musicCurrentCredit() ? 'Music: ' + musicCurrentCredit() : 'Sound';
 }
 function musicApplyPrefs() {
   saveMusicPrefs();
@@ -326,6 +347,7 @@ function musicBuildControls() {
     `<button id="musicBtn" type="button" aria-label="Music and sound"></button>`;
   document.body.appendChild(wrap);
   const panel = document.getElementById('musicPanel');
+  MUSIC_UI = { btn: document.getElementById('musicBtn'), panel };
   document.getElementById('musicVol').value = Math.round(MUSIC_PREFS.vol * 100);
   document.getElementById('musicBtn').addEventListener('click', () => {
     panel.hidden = !panel.hidden;

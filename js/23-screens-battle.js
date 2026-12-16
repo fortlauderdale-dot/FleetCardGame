@@ -209,8 +209,9 @@ function battleScreen() {
         if (hypCond.met) {
           const hypCalc = computeItemAmount(item, hypCards, level, hypCond);
           const hypKind = choiceKindFor(item, slotKey) || effectiveKind(item, index);
-          const hypWord =
-            hypKind === 'defense'
+          const hypWord = item.modeChoice
+            ? 'dmg / armor'
+            : hypKind === 'defense'
               ? 'armor'
               : hypKind === 'poison'
                 ? 'poison'
@@ -352,7 +353,7 @@ function battleScreen() {
       }
       ${(() => {
         const hasKindAmount = item.flatAmount != null || (item.baseMult ?? 1) > 0;
-        const kindTag =
+        const kindTagBase =
           eKind === 'poison'
             ? `<span class="effectTip poisonText" data-tip="Poison ` +
               `deals its damage at the end of the opponent's turn, then drops by 3 each turn until it's gone.">Poison</span>`
@@ -383,6 +384,10 @@ function battleScreen() {
                           `data-tip="Lightning uses one shared roll between ${Math.round(LIGHTNING_MIN_ROLL * 100)}% and ` +
                           `100%. Whenever anyone fires a Lightning attack, that roll is used and then rerolled.">Lightning</span>`
                         : '';
+        const kindTag = item.modeChoice
+          ? `<span class="effectTip" style="white-space:nowrap" data-tip="Attack to deal this much damage, or Defend ` +
+            `to gain this much armor.">Damage / Armor</span>`
+          : kindTagBase;
         const effUnlockThreshold =
           item.id === 'impound_release'
             ? Math.max(35, (item.unlockThreshold || 45) - utilityLevel('impound_release') * 5)
@@ -424,15 +429,15 @@ function battleScreen() {
         );
       })()}
       <div>
-        <div class="itemChipRow">
+        <div class="itemChipRow${item.modeChoice ? ' modeRow' : ''}">
           ${
-            item.modeChoice
-              ? `<span class="attackChip" data-choice="${slotKey}" style="font-size:10px;padding:3px 6px;margin-right:4px">` +
-                `${BATTLE.choiceMode && BATTLE.choiceMode[slotKey] === 'block' ? 'Mode: Block' : 'Mode: Attack'}</span>`
+            item.modeChoice && ready && usesLeft > 0 && cooldownLeft <= 0
+              ? `<span class="attackChip modeChip" data-attack="${slotKey}" data-mode="attack">Attack</span>` +
+                `<span class="attackChip defendChip modeChip" data-attack="${slotKey}" data-mode="block">Defend</span>`
               : ''
           }
           ${
-            ready && (usesLeft > 0 || isChargingUnlockItem || frozenState) && cooldownLeft <= 0
+            !item.modeChoice && ready && (usesLeft > 0 || isChargingUnlockItem || frozenState) && cooldownLeft <= 0
               ? `<span class="attackChip ${eKind === 'defense' ? 'defendChip' : eKind === 'burn' ? 'burnChip' : ''}" ` +
                 `data-attack="${slotKey}" style="font-size:10px; padding:3px ` +
                 `6px">${BATTLE.targeting && BATTLE.targeting.slotKey === slotKey ? (BATTLE.targeting.targetKey ? targetVerb(BATTLE.targeting.type) + ' ▶' : 'Pick a target') : frozenState ? 'Feed Cards ▶' : item.unlockThreshold != null ? (isChargingUnlockItem ? 'Deposit Card(s) ▶' : 'Draw ▶') : eKind === 'defense' ? 'Defend ▶' : item.flatAmount == null && (item.baseMult ?? 1) === 0 && (item.drawAmount || item.drawUsesCardCount) ? 'Draw ▶' : 'Attack ▶'}</span>`
@@ -1713,71 +1718,53 @@ function chestScreen(c) {
   const node = RUN.map.nodes[c.row][c.col];
   const prize = node.chestPrize;
   const cons = chestConsolation();
-  const prizeText = prize.kind === 'item' ? 'a grand prize Item' : prize.label;
-  const prizeShort = prize.kind === 'item' ? 'Grand prize' : prize.label;
-  let intro;
-  if (c.stage === 'pick') intro = `One chest holds ${prizeText}. The other two hold ${cons.label} each. Pick one.`;
-  else if (c.stage === 'offer')
-    intro = `Chest ${c.opened + 1} was opened and it holds ${cons.label}. Stay with chest ${c.pick + 1}, or switch to chest ${
-      [0, 1, 2].find((k) => k !== c.pick && k !== c.opened) + 1
-    }?`;
-  else
-    intro = c.won
-      ? `Chest ${c.final + 1} held ${prizeText}.`
-      : `Chest ${c.final + 1} held ${cons.label}. The prize, ${prize.kind === 'item' ? 'a grand prize Item' : prize.label}, was in chest ${node.chestWinner + 1}.`;
+  const prizeShort = prize.kind === 'item' ? (ITEMS[prize.itemId] && ITEMS[prize.itemId].name) || 'Grand prize Item' : prize.label;
+  // No sentences about what happened. The boxes show it: your pick is tagged, the best prize is tagged and lit gold,
+  // and every opened chest names what was inside it.
+  const otherIdx = c.stage === 'offer' ? [0, 1, 2].find((k) => k !== c.pick && k !== c.opened) : -1;
   const chests = [0, 1, 2]
     .map((i) => {
       const open = c.stage === 'done' || i === c.opened;
       const gone = c.stage === 'offer' && i === c.opened;
-      const inner = open ? (i === node.chestWinner ? prizeShort : cons.label) : 'Closed';
+      const what = open ? (i === node.chestWinner ? prizeShort : cons.label) : 'Chest ' + (i + 1);
       const cls = open ? (i === node.chestWinner ? 'cacheGreen' : 'cacheTeal') : 'cachePurple';
-      const extra = (gone ? ' chestGone' : '') + (c.stage === 'offer' && i === c.pick ? ' chestMine' : '') +
-        (c.stage === 'done' && i === c.final ? ' chestMine' : '') + (c.stage === 'done' ? ' chestReveal' : '');
+      const mine = (c.stage === 'offer' && i === c.pick) || (c.stage === 'done' && i === c.final);
+      const best = c.stage === 'done' && i === node.chestWinner;
+      const dim = c.stage === 'done' && !mine && !best;
+      const extra = (gone ? ' chestGone' : '') + (mine ? ' chestPick' : '') + (best ? ' chestBest' : '') +
+        (dim ? ' chestDim' : '') + (c.stage === 'done' ? ' chestReveal' : '');
+      const tag = mine && best ? 'Your pick, best prize' : mine ? 'Your pick' : best ? 'Best prize' : '';
       const attr = c.stage === 'pick' ? `data-chestpick="${i}"` : 'disabled';
-      return `<button class="cacheOpt chestBox ${cls}${extra}" ${attr}><span class="chestIcon">${iconImg(open ? 'chest-open.png' : 'chest-closed.png', open ? '🔓' : '🧰', 64)}</span><span class="cacheReward">Chest ${
-        i + 1
-      }</span><span class="cacheNote">${inner}</span></button>`;
+      const under =
+        c.stage === 'offer' && i === c.pick
+          ? `<button class="wo-btn amber chestAct" data-chestfinal="stay">Stay</button>`
+          : c.stage === 'offer' && i === otherIdx
+          ? `<button class="wo-btn amber chestAct" data-chestfinal="switch">Switch</button>`
+          : '';
+      return `<div class="chestCol"><button class="cacheOpt chestBox ${cls}${extra}" ${attr}>${
+        tag ? `<span class="chestTag ${best ? 'best' : 'mine'}">${tag}</span>` : ''
+      }<span class="chestIcon">${iconImg(open ? 'chest-open.png' : 'chest-closed.png', open ? '🔓' : '🧰', 64)}</span><span class="cacheReward">${what}</span></button>${under}</div>`;
     })
     .join('');
+  // Win or lose, the result stays on the boxes (your pick and the best prize are lit). No second popup.
   let actions = '';
-  if (c.stage === 'offer')
-    actions = `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="wo-btn amber" data-chestfinal="stay">Stay</button><button class="wo-btn amber" data-chestfinal="switch">Switch</button></div>`;
-  if (c.stage === 'done' && !c.won)
-    actions = `<div style="text-align:center;margin-top:12px"><button class="wo-btn amber" id="chestDoneBtn">Continue Route</button></div>`;
-  let prizePopup = '';
-  if (c.stage === 'done' && c.won) {
-    const it = prize.kind === 'item' ? ITEMS[prize.itemId] : null;
-    const shown = it
-      ? `<div style="display:flex;justify-content:center;margin:8px 0">${renderStandardItemCard(it)}</div>`
-      : `<div class="treasure-prize" style="text-align:center;font-size:24px;font-weight:700;margin:12px 0">${prize.label}</div>`;
-    const slotNote = it && /no open Item slot/.test(c.got || '') ? `<div class="note" style="text-align:center">${c.got}.</div>` : '';
-    prizePopup = `
-    <div class="map-popup-overlay">
-      <div class="wo" style="width:100%">
-        <div class="wo-stripe"></div>
-        <div class="wo-body">
-          <div class="wo-eyebrow">Mystery Chests</div>
-          <h1>You Won the <em>Grand Prize</em></h1>
-          <div style="position:relative">
-            <img src="Icons/grand-prize-burst.png" alt="" class="chestBurst" onerror="this.style.display='none'">
-            <div style="position:relative">${shown}</div>
-          </div>${slotNote}
-          <div style="text-align:center"><button class="wo-btn amber" id="chestDoneBtn">Continue Route</button></div>
-        </div>
-      </div>
-    </div>`;
+  if (c.stage === 'done') {
+    const slotNote =
+      c.won && prize.kind === 'item' && /no open Item slot/.test(c.got || '')
+        ? `<div class="note" style="text-align:center;margin-top:10px">${c.got}.</div>`
+        : '';
+    actions = `${slotNote}<div style="text-align:center;margin-top:12px"><button class="wo-btn amber" id="chestDoneBtn">Continue Route</button></div>`;
   }
   return `
     <div class="map-popup-overlay">
-      <div class="wo" style="width:100%">
+      <div class="wo chestWo" style="width:100%">
         <div class="wo-stripe"></div>
         <div class="wo-body">
           <div class="wo-eyebrow">Mystery Chests</div>
           <h1>${c.stage === 'done' ? (c.won ? 'Prize <em>Won</em>' : 'Better <em>Luck Next Time</em>') : 'Pick a <em>Chest</em>'}</h1>
-          <div class="note" style="text-align:center;margin-bottom:10px">${intro}</div>
-          <div class="cacheGrid">${chests}</div>
+          <div class="cacheGrid chestGrid">${chests}</div>
           ${actions}
         </div>
       </div>
-    </div>${prizePopup}`;
+    </div>`;
 }

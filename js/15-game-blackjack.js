@@ -109,7 +109,9 @@ function openFleetBlackjack(options) {
     })),
     // The dealer plays three hands too, one facing each of yours. Each shows one card face up and one face down.
     dealerHands: Array.from({ length: FLEET_BLACKJACK_CONFIG.handCount }, () => ({ cards: [drawCard(), drawCard()] })),
-    dealerRevealed: false,
+    // How many cards of each dealer hand are face up. Starts at 1 (the second card is face down).
+    dealerShown: [1, 1, 1],
+    flash: null,
     pool: [],
     finished: false,
     hasDrawnOnce: false,
@@ -137,33 +139,47 @@ function openFleetBlackjack(options) {
   overlay.id = 'fleetBlackjackOverlay';
   overlay.className = 'map-popup-overlay';
   overlay.style.paddingTop = '20px';
+  const playerName = String(META.playerName || 'Commander')
+    .trim()
+    .replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .replace(/[<>&"]/g, '');
   overlay.innerHTML =
     `
     <div class="wo wide" style="max-width:820px;width:100%">
       <div class="wo-stripe"></div>
       <div class="wo-body fleetGame">
-        <h1 style="margin:2px 0 0;text-align:center">Fleet <em>Blackjack</em></h1>
+        <h1 style="margin:2px 0 8px;text-align:center">Fleet <em>Blackjack</em></h1>
         <div class="note fleetGameNote" style="text-align:center">Each of your hands plays the ` +
-    `dealer hand above it and pays its reward if it wins. Hit to place cards, Stand when you're happy.</div>
-        <div id="fleetBjMessage" style="min-height:18px;text-align:center;font-size:13px;color:var(--dim)"></div>
-        <div id="fleetBjHands" class="fleetBjHands fleetTwoOne"></div>
-        <div id="fleetBjPoolWrap" class="fleetMiniPoolWrap" style="display:none">
-          <div class="note" style="text-align:center;margin:4px 0 4px">Tap a card, then tap a hand to place it.</div>
-          <div id="fleetBjPool" style="display:flex;justify-content:center;gap:8px"></div>
+    `dealer hand above it.<br>Hit to place cards, Stand when you're happy.</div>
+        <div class="bjGrid">
+          <div></div>
+          <div id="fleetBjPrizeRow" class="bjRow bjPrizes"></div>
+          <div class="bjSide">Dealer</div>
+          <div id="fleetBjDealerRow" class="bjRow"></div>
+          <div></div>
+          <div id="fleetBjPoolWrap" class="bjMid">
+            <div id="fleetBjPoolNote" class="note" style="text-align:center;margin:0;display:none">Must assign all 3 cards before hitting again.</div>
+            <div id="fleetBjPool" style="display:flex;justify-content:center;gap:8px"></div>
+            <div id="fleetBjControls" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+              <button class="wo-btn green" id="fleetBjDrawBtn">Hit (Draw 3)</button>
+              <button class="wo-btn amber" id="fleetBjBankBtn">Stand</button>
+            </div>
+            <div id="fleetBjMessage" style="text-align:center;font-size:13px;color:var(--dim)"></div>
+          </div>
+          <div class="bjSide">${playerName}</div>
+          <div id="fleetBjHands" class="bjRow"></div>
         </div>
         <div id="fleetBjResult"></div>
-        <div id="fleetBjControls" style="display:flex;justify-content:center;gap:10px;` +
-    `padding-top:10px;flex-wrap:wrap">
-          <button class="wo-btn green" id="fleetBjDrawBtn">Hit (Draw 3)</button>
-          <button class="wo-btn amber" id="fleetBjBankBtn">Stand</button>
-          <button class="wo-btn gray" id="fleetBjExitBtn">Back to Compound</button>
-        </div>
+        <div class="bjBottom"><button class="wo-btn gray" id="fleetBjExitBtn">Back to Compound</button></div>
       </div>
     </div>
   `;
   document.body.appendChild(overlay);
 
   const handsWrap = document.getElementById('fleetBjHands');
+  const dealerRow = document.getElementById('fleetBjDealerRow');
+  const prizeRow = document.getElementById('fleetBjPrizeRow');
+  const poolNote = document.getElementById('fleetBjPoolNote');
   const poolWrap = document.getElementById('fleetBjPoolWrap');
   const poolEl = document.getElementById('fleetBjPool');
   const message = document.getElementById('fleetBjMessage');
@@ -172,9 +188,9 @@ function openFleetBlackjack(options) {
   const exitBtn = document.getElementById('fleetBjExitBtn');
 
   let selectedPoolIdx = null;
-  function cardHTML(c) {
+  function cardHTML(c, extra) {
     return (
-      `<div class="card sm ${suitColorClass(c.color, c.suit)}">` +
+      `<div class="card sm ${suitColorClass(c.color, c.suit)}${extra ? ' ' + extra : ''}">` +
       `<div>${rankLabel(c.rank)}</div><div>${c.suit}</div></div>`
     );
   }
@@ -190,64 +206,70 @@ function openFleetBlackjack(options) {
   }
 
   function renderHands() {
-    handsWrap.innerHTML = state.hands
-      .map((hand, i) => {
-        const st = handStatus(hand);
-        const dh = state.dealerHands[i];
-        const canTarget = state.pool.length > 0 && selectedPoolIdx != null && canReceiveCard(hand);
-        const statusLabel = st.busted
-          ? 'Bust'
-          : st.natural
-            ? 'Blackjack!'
-            : st.total === 21
-              ? '21 (locked)'
-              : hand.cards.length
-                ? String(st.total) + (st.soft ? ' (soft)' : '')
-                : 'Empty';
-        const statusClass = st.busted ? 'bjBust' : st.natural || st.total === 21 ? 'bjLocked' : '';
-        let dealerCards,
-          dealerLabel,
-          dealerClass = '';
-        if (state.dealerRevealed) {
-          const ds = dealerStatus(dh);
-          dealerCards = dh.cards.map(cardHTML).join('');
-          dealerLabel = ds.busted ? 'Bust' : ds.natural ? 'Blackjack!' : String(ds.total);
-          dealerClass = ds.busted ? 'bjBust' : '';
-        } else {
-          dealerCards = cardHTML(dh.cards[0]) + cardBackHTML();
-          dealerLabel = 'Showing ' + rankLabel(dh.cards[0].rank);
-        }
-        const resultLabel = hand.outcome
-          ? `<div class="fleetBjHandOutcome ${hand.outcome}">${hand.outcome === 'win' ? 'Win' : hand.outcome === 'push' ? 'Push' : 'Lose'}</div>`
-          : '';
-        return (
-          `<div class="fleetBjHand ${st.busted ? 'busted' : ''} ${canTarget ? 'targetable' : ''}" ` +
-          `data-bjhand="${i}">
-        <div class="fleetBjHandReward">${hand.reward.label}</div>
-        <div class="bjLine"><span>Dealer</span><b class="${dealerClass}">${dealerLabel}</b></div>
-        <div class="fleetBjHandCards sm ${dh.cards.length > 3 ? 'many' : ''}">${dealerCards}</div>
-        <div class="bjLine you"><span>You</span><b class="${statusClass}">${statusLabel}</b></div>
-        <div class="fleetBjHandCards ` +
-          `sm ${hand.cards.length > 3 ? 'many' : ''}">${hand.cards.map(cardHTML).join('')}</div>
+    const dealerCells = [];
+    const youCells = [];
+    state.hands.forEach((hand, i) => {
+      const st = handStatus(hand);
+      const dh = state.dealerHands[i];
+      const canTarget = state.pool.length > 0 && selectedPoolIdx != null && canReceiveCard(hand);
+      const statusLabel = st.busted
+        ? 'Bust'
+        : st.natural
+          ? 'Blackjack!'
+          : st.total === 21
+            ? '21 (locked)'
+            : hand.cards.length
+              ? String(st.total) + (st.soft ? ' (soft)' : '')
+              : '';
+      const statusClass = st.busted ? 'bjBust' : st.natural || st.total === 21 ? 'bjLocked' : '';
+      // The dealer's cards turn over one at a time at the end of the round (see revealDealer).
+      const shown = state.dealerShown[i];
+      const visible = dh.cards.slice(0, shown);
+      const dealerCards =
+        visible
+          .map((c, k) => cardHTML(c, state.flash && state.flash.hand === i && state.flash.idx === k ? 'flipIn' : ''))
+          .join('') + (shown < 2 ? cardBackHTML() : '');
+      const dealerCount = visible.length + (shown < 2 ? 1 : 0);
+      const vs = blackjackHandValue(visible);
+      const dealerLabel =
+        shown < 2 ? '' : vs.busted ? 'Bust' : visible.length === 2 && vs.total === 21 ? 'Blackjack!' : String(vs.total);
+      const dealerClass = shown >= 2 && vs.busted ? 'bjBust' : '';
+      const resultLabel = hand.outcome
+        ? `<div class="fleetBjHandOutcome ${hand.outcome}">${hand.outcome === 'win' ? 'Win' : hand.outcome === 'push' ? 'Push' : 'Lose'}</div>`
+        : '';
+      dealerCells.push(
+        `<div class="fleetBjHand bjCell bjDealer ${st.busted ? 'busted' : ''}">
+        <div class="bjLine"><b class="${dealerClass}">${dealerLabel}</b></div>
+        <div class="fleetBjHandCards bjCards" style="--n:${dealerCount}">${dealerCards}</div>
+      </div>`
+      );
+      youCells.push(
+        `<div class="fleetBjHand bjCell bjYou ${st.busted ? 'busted' : ''} ${canTarget ? 'targetable' : ''}" data-bjhand="${i}">
+        <div class="bjLine you"><b class="${statusClass}">${statusLabel}</b></div>
+        <div class="fleetBjHandCards bjCards" style="--n:${hand.cards.length}">${hand.cards.map((c) => cardHTML(c)).join('')}</div>
         ${resultLabel}
       </div>`
-        );
-      })
+      );
+    });
+    prizeRow.innerHTML = state.hands
+      .map((h) => `<div class="bjPrize ${handStatus(h).busted ? 'busted' : ''}">${h.reward.label}</div>`)
       .join('');
+    dealerRow.innerHTML = dealerCells.join('');
+    handsWrap.innerHTML = youCells.join('');
     handsWrap.querySelectorAll('[data-bjhand]').forEach((el) => {
-      el.onclick = () => {
+      el.onpointerdown = (e) => {
         if (selectedPoolIdx == null) return;
+        e.preventDefault();
         placeCard(+el.dataset.bjhand);
       };
     });
   }
   function renderPool() {
+    poolNote.style.display = state.pool.length ? '' : 'none';
     if (!state.pool.length) {
-      poolWrap.style.display = 'none';
       poolEl.innerHTML = '';
       return;
     }
-    poolWrap.style.display = '';
     poolEl.innerHTML = state.pool
       .map(
         (c, i) =>
@@ -257,7 +279,8 @@ function openFleetBlackjack(options) {
       )
       .join('');
     poolEl.querySelectorAll('[data-poolcard]').forEach((el) => {
-      el.onclick = () => {
+      el.onpointerdown = (e) => {
+        e.preventDefault();
         selectedPoolIdx = +el.dataset.poolcard;
         renderPool();
         renderHands();
@@ -284,28 +307,22 @@ function openFleetBlackjack(options) {
     hand.cards.push(card);
     selectedPoolIdx = null;
     const st = handStatus(hand);
-    if (st.busted) {
-      playSfx('lose');
-      message.textContent = `Hand ${handIdx + 1} busted - reward forfeited.`;
-    } else if (st.total === 21) {
-      playSfx('open');
-      message.textContent = `Hand ${handIdx + 1} locked at 21.`;
-    } else {
-      message.textContent = '';
-    }
+    if (st.busted) playSfx('lose');
+    else if (st.total === 21) playSfx('open');
     // If cards remain in the pool but every hand is now busted or locked, there's nowhere left
     // to put them - discard the rest and force the round to a close instead of stranding cards.
     if (state.pool.length && liveHands().length === 0) {
       state.pool = [];
-      message.textContent = 'No hands left to draw for.';
     }
-    if (!anyStillStanding()) {
+    // Busted or locked everywhere, or nothing left to place: go straight to the reveal.
+    if (!anyStillStanding() || (!state.pool.length && liveHands().length === 0)) {
+      renderPool();
+      renderHands();
       finishRound();
       return;
     }
     renderPool();
     renderHands();
-    renderDealer();
     updateControls();
   }
 
@@ -314,10 +331,9 @@ function openFleetBlackjack(options) {
     state.hasDrawnOnce = true;
     for (let i = 0; i < FLEET_BLACKJACK_CONFIG.drawSize; i++) state.pool.push(drawCard());
     selectedPoolIdx = null;
-    message.textContent = 'Assign all 3 cards before hitting again.';
+    message.textContent = '';
     renderPool();
     renderHands();
-    renderDealer();
     updateControls();
   }
 
@@ -334,7 +350,7 @@ function openFleetBlackjack(options) {
     drawBtn.style.display = 'none';
     bankBtn.style.display = 'none';
     exitBtn.style.display = 'none';
-    poolWrap.style.display = 'none';
+    poolNote.style.display = 'none';
 
     const haul = { coins: 0, gems: 0, fuel: 0 };
     // Guards against a bank/exit that happens before any hit ever occurred - with no starting
@@ -347,9 +363,8 @@ function openFleetBlackjack(options) {
       return;
     }
 
-    // Reveal every dealer hand's hidden card. Each dealer hand then plays a standard hit-to-17 -
-    // but only if the player hand facing it is still alive (no point drawing against a bust).
-    state.dealerRevealed = true;
+    // Each dealer hand plays a standard hit-to-17, but only if the player hand facing it is still alive (no point
+    // drawing against a bust). The cards are decided now and turned over one at a time by revealDealer.
     state.hands.forEach((hand, i) => {
       const dh = state.dealerHands[i];
       if (handStatus(hand).busted || !hand.cards.length) return;
@@ -359,7 +374,28 @@ function openFleetBlackjack(options) {
         dv = blackjackHandValue(dh.cards);
       }
     });
-
+    revealDealer().then((ok) => {
+      if (ok) settleRound(haul);
+    });
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Turns the dealer's cards over one hand at a time: the face-down card first, then any cards the dealer draws.
+  async function revealDealer() {
+    await sleep(500);
+    for (let i = 0; i < state.hands.length; i++) {
+      const dh = state.dealerHands[i];
+      while (state.dealerShown[i] < dh.cards.length) {
+        if (!overlay.isConnected) return false;
+        state.dealerShown[i]++;
+        state.flash = { hand: i, idx: state.dealerShown[i] - 1 };
+        renderHands();
+        await sleep(state.dealerShown[i] === 2 ? 800 : 650);
+      }
+    }
+    state.flash = null;
+    return overlay.isConnected;
+  }
+  function settleRound(haul) {
     let dealerWins = 0;
     state.hands.forEach((hand, i) => {
       const st = handStatus(hand);

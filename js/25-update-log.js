@@ -524,34 +524,37 @@ const UPDATE_LOG = [
       ('Upgrades cost more the more of them you own, on any Item. The first two are cheap, the third costs a lot more, ' +
         'and every one after that keeps climbing, so expect one or two per world. Refunds return what you paid.'),
     ],
-    Visual: [
-      'Added a shoutout on the Home Screen congratulating Joziah for beating Worlds 3 and 4.',
+    Dealership: [
+      'Hex Items no longer appear in the Dealership until World 5.',
+    ],
+    Selling: [
+      'Items with no shop price, like some Dungeon prizes, now have a made-up price based on their power, so they sell for half of it instead of nothing.',
+      'Fixed selling an Item showing one price and paying another, and a bug where some sales gave NaN coins. Coins can no longer become NaN.',
+      'Storage Items (stashes, trunks and gloveboxes) now sell for 10 coins, or 20 if they hold more than 2 cards.',
+    ],
+    Healing: [
+      'Dent Repair now tops out at 25 coins per visit instead of climbing forever.',
+      'Healing during a battle is now 5 health instead of 10 for the same cost, so Service Stations and the Body Shop are the better deal.',
     ],
     Opponents: [
       'Fleet Compound Dungeon fighters now get tougher with each world instead of staying the same HP.',
     ],
-    Dealership: [
-      'Hex Items no longer appear in the Dealership until World 5.',
-    ],
-    Misc: [
-      'Items with no shop price, like some Dungeon prizes, now have a made-up price based on their power, so they sell for half of it instead of nothing.',
-      ('Fixed selling an Item showing one price and paying another, and a bug where some sales gave NaN coins ' +
-        'and left your coins broken. Coins can no longer become NaN.'),
-      'Storage Items (stashes, trunks and gloveboxes) now sell for 10 coins, or 20 if they hold more than 2 cards.',
-      'Dent Repair now tops out at 25 coins per visit instead of climbing forever.',
-      'Healing during a battle is now 5 health instead of 10 for the same cost, so Service Stations and the Body Shop are the better deal.',
+    'Home Screen': [
+      'Added a shoutout congratulating Joziah for beating Worlds 3 and 4.',
     ],
   } },
   { date: '2026-11-30', categories: {
-    'Match game': [
-      'The matching game is now guaranteed in every world. It sits across from the Dealership early in the world, so you choose one or the other. The row 9 Elite is back in World 1.',
+    Map: [
       'Routes no longer merge until the Fleet Compound and the boss. The early map now splits and stays split, so the path you pick matters.',
       'The map stop for the matching game is now called the Match Game instead of Grid Anomaly.',
-      'Match Game: reworked the layout of the Pair Rewards, Jackpot Preview and Glitch Warning so it fits phones and wide screens better.',
+    ],
+    'Match game': [
+      'The matching game is now guaranteed in every world. It sits across from the Dealership early in the world, so you choose one or the other. The row 9 Elite is back in World 1.',
+      'Reworked the layout of the Pair Rewards, Jackpot Preview and Glitch Warning so it fits phones and wide screens better.',
     ],
     'Mystery Chests': [
       'New stop: three chests, one prize. Pick one and an empty chest is opened. Then you can stay or switch. Switching wins twice as often as staying. Empty chests hold 1 fuel. World 1 has two of these stops, and every other world has one.',
-      'Mystery Chests now have their own art, an opening animation, and a Grand Prize popup that shows the real Item card.',
+      'Added chest art, an opening animation, and a Grand Prize popup that shows the real Item card.',
     ],
     'Item cards': [
       ('Every vehicle now starts with a new pair of Items. Several start with a signature card that is not sold in shops: ' +
@@ -572,21 +575,25 @@ const UPDATE_LOG = [
         'coins, gems, fuel or a card and run away with it if they reach their number (you get no rewards, and you ' +
         'get the loot back if you win first).'),
     ],
-    Misc: [
-      'New: Daily Run button on the Home Screen. Everyone gets the same map, shops and chests for the day, and the first hand of each fight is the same too. Replay it as often as you like to get further. Your best stop and tries for the day show under the button.',
-      'Home Screen note changed to say Joziah is the first to beat the entire game.',
+    'Home Screen': [
+      'New: Daily Run button. Everyone gets the same map, shops and chests for the day, and the first hand of each fight is the same too. Replay it as often as you like to get further. Your best stop and tries for the day show under the button.',
+      'Note changed to say Joziah is the first to beat the entire game.',
     ],
   } },
   { date: '2026-12-14', categories: {
-    Visual: [
+    Map: [
       'On a computer, the map is taller and the stops are spaced further apart. Phones and tablets keep their layout.',
-      'Mystery Chests: on a computer the chests sit in a row, your pick and the best prize are marked, and every opened chest shows what it held.',
-      'Fleet Blackjack: updated the layout to flow better, and the dealer\'s cards now flip one at a time at the end of a round.',
+    ],
+    'Mystery Chests': [
+      'On a computer the chests sit in a row, your pick and the best prize are marked, and every opened chest shows what it held.',
+    ],
+    Blackjack: [
+      'Updated the layout to flow better, and the dealer\'s cards now flip one at a time at the end of a round.',
     ],
     'Item cards': [
       'Dealer\'s Choice now has Attack and Defend buttons right on the card.',
     ],
-    Audio: [
+    Sound: [
       'The sound button now sits next to the music credit, and stays inside the battle box during battles.',
     ],
   } },

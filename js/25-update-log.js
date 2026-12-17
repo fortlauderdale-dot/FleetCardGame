@@ -546,26 +546,12 @@ const UPDATE_LOG = [
     'Match game': [
       'The matching game is now guaranteed in every world. It sits across from the Dealership early in the world, so you choose one or the other. The row 9 Elite is back in World 1.',
       'Routes no longer merge until the Fleet Compound and the boss. The early map now splits and stays split, so the path you pick matters.',
+      'The map stop for the matching game is now called the Match Game instead of Grid Anomaly.',
+      'Match Game: reworked the layout of the Pair Rewards, Jackpot Preview and Glitch Warning so it fits phones and wide screens better.',
     ],
     'Mystery Chests': [
       'New stop: three chests, one prize. Pick one and an empty chest is opened. Then you can stay or switch. Switching wins twice as often as staying. Empty chests hold 1 fuel. World 1 has two of these stops, and every other world has one.',
-      'Mystery Chests: the opened chest now shakes and is pulled away, showing what it held. Removed the pick labels and the removed text.',
-      'Mystery Chests: winning now opens a Grand Prize popup that shows the real Item card instead of just its name.',
-      'Mystery Chests: added chest and map pictures, plus a burst behind the Grand Prize card.',
-      'The map stop for the matching game is now called the Match Game instead of Grid Anomaly.',
-      'Match Game layout: the Glitch Warning now sits in its own box under the Pair Rewards, the Pair Rewards are wider and only two rows tall, and the Jackpot Preview is narrower. On narrow phones the swatches and Jackpot card shrink so nothing is cut off.',
-      'Match Game: removed the brackets from Pair Rewards, tightened the box headers, and made the Jackpot Preview title and Glitch Warning fit on fewer lines on phones.',
-      'Match Game: the Jackpot card is centered in its box, and the Glitch Warning now ends level with the Jackpot Preview box.',
-      'Match Game on wide screens: tighter box tops, a Jackpot Preview box sized to its card, and Pair Rewards spread out to fill their box.',
-      'Match Game: Pair Rewards are reordered to Diamond, Heart, Red Joker on top and Spade, Club, Black Joker below, and the pictures are larger on wide screens.',
-      'Match Game: the Diamond, Club and Spade symbols in Pair Rewards are bigger so they match the Heart.',
-      'Item cards: suit requirements now read as words, like "2-3 Diamond cards", instead of a number next to a tiny playing card.',
-      'Item cards: the yellow bonus and storage lines also use suit words, like "Bonus +25% if 3 Diamond" and "Holds up to 3 Diamond cards".',
-      'Items that need a number of one suit (Diamond Lane Dash, Tandems, Convoys) now only accept cards of that suit.',
-      'Diamond Convoy bonus is now +25% when the cards played total 30 or more, instead of needing exactly 3 Diamonds.',
-      'Item cards: bonuses with a condition now show the condition on one line and the bonus below it, like "If Σ ≥ 30" then "Bonus +25%".',
-      'Item cards: requirements no longer say "Exactly", so "Exactly 4 cards" is now "4 cards", and suit bonuses read "If 4 Heart cards".',
-      'Item cards: total-based bonuses drop the word "If", so Diamond Convoy reads "Σ ≥ 30" over "Bonus +25%".',
+      'Mystery Chests now have their own art, an opening animation, and a Grand Prize popup that shows the real Item card.',
     ],
     'Item cards': [
       ('Every vehicle now starts with a new pair of Items. Several start with a signature card that is not sold in shops: ' +
@@ -573,6 +559,9 @@ const UPDATE_LOG = [
         'Roll Cage and Spare Tire.'),
       'New Item rules: low or high cards only, mixed colors, high and low together, exact totals, and bonuses against weakened opponents.',
       'Dump Truck: cards held in your hand gain +1 each turn, up to +3.',
+      'Requirements and bonuses now read in plain words, like "2-3 Diamond cards" and "Bonus +25% if 3 Diamond", with the condition on one line and the bonus below it.',
+      'Items that need a number of one suit (Diamond Lane Dash, Tandems, Convoys) now only accept cards of that suit.',
+      'Diamond Convoy bonus is now +25% when the cards played total 30 or more, instead of needing exactly 3 Diamonds.',
     ],
     Opponents: [
       ('The map no longer uses up its opponent list on stops that turn into shops and rests, so the same opponent ' +
@@ -590,18 +579,15 @@ const UPDATE_LOG = [
   } },
   { date: '2026-12-14', categories: {
     Visual: [
-      'On a computer, the map is taller and the stops are spaced further apart, so they are not squeezed together. Phones and tablets keep the layout they had.',
-      'Mystery Chests: the three chests sit in a row on a computer. Your pick and the best prize are marked, every opened chest shows what was inside, and Stay or Switch sits under the chest it applies to. Winning stays on the same screen instead of opening a second popup.',
-      'Fleet Blackjack: the dealer hands are on top, the cards you draw are in the middle with Hit and Stand, and your hands are on the bottom. Prizes sit above the dealer cards, and all cards are the same size.',
+      'On a computer, the map is taller and the stops are spaced further apart. Phones and tablets keep their layout.',
+      'Mystery Chests: on a computer the chests sit in a row, your pick and the best prize are marked, and every opened chest shows what it held.',
+      'Fleet Blackjack: updated the layout to flow better, and the dealer\'s cards now flip one at a time at the end of a round.',
     ],
     'Item cards': [
-      'Dealer\'s Choice now has an Attack button and a Defend button right on the card, so there is no mode to switch. The card is the same size as every other Item.',
-    ],
-    Misc: [
-      'Fleet Blackjack: the dealer\'s cards now turn over one at a time at the end of a round, and the round goes straight to the reveal when every hand is busted or locked.',
+      'Dealer\'s Choice now has Attack and Defend buttons right on the card.',
     ],
     Audio: [
-      'The sound button now sits after the music credit under the map, and in its own strip at the bottom of a battle, instead of floating in the corner. On other screens it stays in the corner.',
+      'The sound button now sits next to the music credit, and stays inside the battle box during battles.',
     ],
   } },
 ];

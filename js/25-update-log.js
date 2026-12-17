@@ -586,11 +586,11 @@ const UPDATE_LOG = [
     ],
     'Mystery Chests': [
       'On a computer the chests sit in a row, your pick and the best prize are marked, and every opened chest shows what it held.',
-      'Added flare to the chests when you win so the win is more obvious.',
+      'Winning chests now get a flare effect, so a win is hard to miss.',
     ],
     Blackjack: [
-      'Updated the layout to flow better.',
-      'The dealer\'s cards now flip one at a time at the end of a round.',
+      'Reworked the layout so each round flows more naturally.',
+      'The dealer now reveals their cards one at a time at the end of a round.',
     ],
     'Item cards': [
       'Dealer\'s Choice now has Attack and Defend buttons right on the card.',
